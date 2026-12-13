@@ -1,0 +1,39 @@
+# Dependabot configuration for jhipster-sample-app (v7.9.3 readiness baseline).
+#
+# NOTE FOR RECORDED CVE REMEDIATION RUN:
+# - GitHub Dependabot *alerts* (Security tab + API) are controlled in repository
+#   Settings -> Code security (not here) and should be ENABLED on the public fork.
+# - Automated version-update PRs below are capped at `open-pull-requests-limit: 0`
+#   during the recorded `/cve-remediation` run so Dependabot does not open dozens
+#   of single-package PRs that collide with Droid's grouped PR 1/2/3 remediation plan.
+# - After the lab run completes, raise `open-pull-requests-limit` (e.g., to 5) to
+#   enable ongoing weekly hygiene updates.
+
+version: 2
+updates:
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+    labels:
+      - "dependencies"
+      - "java"
+
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+    labels:
+      - "dependencies"
+      - "javascript"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+    labels:
+      - "dependencies"
+      - "ci"
