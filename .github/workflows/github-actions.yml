@@ -76,6 +76,9 @@ jobs:
           cache: 'maven'
 
       - name: Run prod-profile backend verification (PostgreSQL Testcontainer)
+        env:
+          # The pinned Testcontainers client defaults to API 1.32; the runner daemon requires 1.40.
+          JAVA_TOOL_OPTIONS: '-Dapi.version=1.40'
         run: |
           chmod +x mvnw
           npm run ci:backend:test
