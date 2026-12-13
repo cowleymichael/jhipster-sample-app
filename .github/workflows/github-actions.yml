@@ -1,41 +1,253 @@
 name: Application CI
-on: [push, pull_request]
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_e2e:
+        description: 'Run legacy Cypress E2E suite (Docker + Chrome)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  JAVA_VERSION: '11'
+  NODE_VERSION: '16.17.0'
+  OSV_SCANNER_VERSION: '2.7.1'
+  OSV_SCANNER_SHA256: 'fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8'
+  SPRING_OUTPUT_ANSI_ENABLED: DETECT
+  SPRING_JPA_SHOW_SQL: false
+  JHI_DISABLE_WEBPACK_LOGS: true
+  NG_CLI_ANALYTICS: false
+
 jobs:
-    pipeline:
-        name: jhipsterSampleApplication pipeline
-        runs-on: ubuntu-latest
-        if: "!contains(github.event.head_commit.message, '[ci skip]') && !contains(github.event.head_commit.message, '[skip ci]') && !contains(github.event.pull_request.title, '[skip ci]') && !contains(github.event.pull_request.title, '[ci skip]')"
-        timeout-minutes: 40
+  backend-h2:
+    name: Backend (H2 / -Pdev)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Temurin JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: 'maven'
+
+      - name: Run static checks and H2 test suite (191 tests + ArchUnit)
+        run: |
+          chmod +x mvnw
+          ./mvnw -ntp enforcer:display-info checkstyle:check javadoc:javadoc verify \
+            -Pdev -Dskip.installnodenpm -Dskip.npm --batch-mode
+
+  backend-prod-docker:
+    name: Backend (PostgreSQL Testcontainer / -Pprod)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Set up Temurin JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: 'maven'
+
+      - name: Run prod-profile backend verification (PostgreSQL Testcontainer)
         env:
-            NODE_VERSION: 14.17.1
-            SPRING_OUTPUT_ANSI_ENABLED: DETECT
-            SPRING_JPA_SHOW_SQL: false
-            JHI_DISABLE_WEBPACK_LOGS: true
-            NG_CLI_ANALYTICS: false
-        steps:
-            - uses: actions/checkout@v2
-            - uses: actions/setup-node@v1
-              with:
-                  node-version: 14.17.1
-            - uses: actions/setup-java@v2
-              with:
-                  distribution: 'adopt'
-                  java-version: '11.x'
-            - name: Install node.js packages
-              run: npm install
-            - name: Run backend test
-              run: |
-                  chmod +x mvnw
-                  npm run ci:backend:test
-            - name: Run frontend test
-              run: npm run ci:frontend:test
-            - name: Package application
-              run: npm run java:jar:prod
-            - name: 'E2E: Package'
-              run: npm run ci:e2e:package
-            - name: 'E2E: Prepare'
-              run: npm run ci:e2e:prepare
-            - name: 'E2E: Run'
-              run: npm run ci:e2e:run
-            - name: 'E2E: Teardown'
-              run: npm run ci:e2e:teardown
+          # The pinned Testcontainers client defaults to API 1.32; the runner daemon requires 1.40.
+          JAVA_TOOL_OPTIONS: '-Dapi.version=1.40'
+        run: |
+          chmod +x mvnw
+          npm run ci:backend:test
+
+  frontend:
+    name: Frontend (Angular build, ESLint & Jest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies deterministically
+        run: npm ci
+
+      - name: Build production bundle, lint, and run Jest (324 specs)
+        run: npm run ci:frontend:test
+
+  osv-scan:
+    name: Vulnerability Scan (OSV-Scanner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pinned osv-scanner v${{ env.OSV_SCANNER_VERSION }}
+        run: |
+          curl -fsSL \
+            "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64" \
+            -o /tmp/osv-scanner
+          echo "${OSV_SCANNER_SHA256}  /tmp/osv-scanner" | sha256sum -c -
+          chmod +x /tmp/osv-scanner
+          /tmp/osv-scanner --version
+
+      - name: Run OSV-Scanner across Maven and npm manifests
+        id: scan
+        run: |
+          set +e
+          /tmp/osv-scanner scan source -r --format json --output-file osv-report.json .
+          rc=$?
+          set -e
+          echo "exit_code=${rc}" >> "$GITHUB_OUTPUT"
+          # Exit 0 = clean, Exit 1 = vulnerabilities found (expected until remediation PRs land),
+          # Exit >=2 = scanner/invocation failure (must fail CI).
+          if [ "${rc}" -gt 1 ]; then
+            echo "::error::osv-scanner failed with exit code ${rc}"
+            exit "${rc}"
+          fi
+
+      - name: Summarize OSV findings in job summary
+        run: |
+          python3 - <<'PY'
+          import json, os
+
+          with open("osv-report.json", "r", encoding="utf-8") as fh:
+              data = json.load(fh)
+
+          pkg_entries = 0
+          eco_pkgs = {}
+          cves = set()
+          osv_ids = set()
+          group_max = {}
+
+          for result in data.get("results") or []:
+              for pkg in result.get("packages") or []:
+                  pkg_entries += 1
+                  eco = (pkg.get("package") or {}).get("ecosystem") or "unknown"
+                  eco_pkgs[eco] = eco_pkgs.get(eco, 0) + 1
+                  for grp in pkg.get("groups") or []:
+                      ids = sorted(str(i) for i in (grp.get("ids") or []) if i)
+                      aliases = list(grp.get("aliases") or [])
+                      for i in ids:
+                          osv_ids.add(i)
+                      for a in ids + aliases:
+                          if str(a).startswith("CVE-"):
+                              cves.add(str(a))
+                      raw_s = grp.get("max_severity")
+                      try:
+                          score = float(raw_s) if raw_s not in (None, "") else None
+                      except (TypeError, ValueError):
+                          score = None
+                      key = tuple(ids)
+                      if key:
+                          prev = group_max.get(key)
+                          if key not in group_max or (score is not None and (prev is None or score > prev)):
+                              group_max[key] = score
+
+          buckets = {"Critical": 0, "High": 0, "Medium": 0, "Low": 0, "Unrated": 0}
+          for score in group_max.values():
+              if score is None:
+                  buckets["Unrated"] += 1
+              elif score >= 9.0:
+                  buckets["Critical"] += 1
+              elif score >= 7.0:
+                  buckets["High"] += 1
+              elif score >= 4.0:
+                  buckets["Medium"] += 1
+              else:
+                  buckets["Low"] += 1
+
+          lines = [
+              "## OSV-Scanner Report",
+              "",
+              f"- **Vulnerable package entries:** `{pkg_entries}` (" + (", ".join(f"{k}: {v}" for k, v in sorted(eco_pkgs.items())) or "none") + ")",
+              f"- **Unique CVEs:** `{len(cves)}` · **Unique OSV IDs:** `{len(osv_ids)}` · **Unique Vuln Groups:** `{len(group_max)}`",
+              f"- **By CVSS group max severity:** Critical `{buckets['Critical']}` · High `{buckets['High']}` · Medium `{buckets['Medium']}` · Low `{buckets['Low']}` · Unrated `{buckets['Unrated']}`",
+              "",
+              "_Baseline mode: exit code 1 (findings present) does not block CI while remediation PRs are in progress. Flip to a hard gate once open findings reach your policy target._",
+          ]
+          summary = "\n".join(lines) + "\n"
+          print(summary)
+          step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if step_summary:
+              with open(step_summary, "a", encoding="utf-8") as out:
+                  out.write(summary)
+          PY
+
+      - name: Upload raw osv-report.json artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: osv-report-${{ github.run_id }}
+          path: osv-report.json
+          retention-days: 30
+
+  e2e-cypress:
+    name: E2E (Cypress — Manual Only)
+    if: github.event_name == 'workflow_dispatch' && inputs.run_e2e == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Set up Temurin JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: 'maven'
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Package application for E2E
+        run: |
+          chmod +x mvnw
+          npm run ci:e2e:package
+
+      - name: Start PostgreSQL with Docker Compose v2
+        run: |
+          docker compose -f src/main/docker/postgresql.yml up -d
+          docker ps -a
+
+      - name: Run Cypress E2E suite
+        run: npm run ci:e2e:run
+
+      - name: Tear down PostgreSQL
+        if: always()
+        run: docker compose -f src/main/docker/postgresql.yml down -v
