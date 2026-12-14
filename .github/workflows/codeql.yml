@@ -21,8 +21,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # Update JAVA_VERSION to '21' in PR 3 (Spring Boot 3.5.16 + Java 21 upgrade).
-  JAVA_VERSION: '11'
+  JAVA_VERSION: '21'
 
 jobs:
   analyze:
