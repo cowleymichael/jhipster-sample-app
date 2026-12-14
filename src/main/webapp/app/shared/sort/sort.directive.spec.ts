@@ -5,6 +5,7 @@ import { By } from '@angular/platform-browser';
 import { SortDirective } from './sort.directive';
 
 @Component({
+  standalone: false,
   template: `
     <table>
       <thead>

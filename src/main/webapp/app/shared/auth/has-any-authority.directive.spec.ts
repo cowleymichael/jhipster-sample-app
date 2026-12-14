@@ -11,6 +11,7 @@ import { Account } from 'app/core/auth/account.model';
 import { HasAnyAuthorityDirective } from './has-any-authority.directive';
 
 @Component({
+  standalone: false,
   template: ` <div *jhiHasAnyAuthority="'ROLE_ADMIN'" #content></div> `,
 })
 class TestHasAnyAuthorityDirectiveComponent {

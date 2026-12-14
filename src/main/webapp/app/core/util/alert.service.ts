@@ -56,7 +56,7 @@ export class AlertService {
       // if translation key exists
       if (translatedMessage !== `${translationNotFoundMessage}[${alert.translationKey}]`) {
         alert.message = translatedMessage;
-      } else if (!alert.message) {
+      } else if (!alert.message?.length) {
         alert.message = alert.translationKey;
       }
     }

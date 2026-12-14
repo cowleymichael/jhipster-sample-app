@@ -10,7 +10,7 @@
 
 // This function is called when a project is opened or re-opened (e.g. due to
 // the project's config changing)
-import { existsSync, mkdirSync, writeFileSync } from 'fs';
+import { mkdirSync, writeFileSync } from 'fs';
 import { lighthouse, pa11y, prepareAudit } from 'cypress-audit';
 import ReportGenerator from 'lighthouse/report/generator/report-generator';
 
@@ -25,7 +25,7 @@ export default async (on: Cypress.PluginEvents, config: Cypress.PluginConfigOpti
 
   on('task', {
     lighthouse: lighthouse(lighthouseReport => {
-      !existsSync('target/cypress') && mkdirSync('target/cypress', { recursive: true });
+      mkdirSync('target/cypress', { recursive: true });
       writeFileSync('target/cypress/lhreport.html', ReportGenerator.generateReport(lighthouseReport.lhr, 'html'));
     }),
     pa11y: pa11y(),

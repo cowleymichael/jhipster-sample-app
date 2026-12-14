@@ -3,6 +3,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AlertService, Alert } from 'app/core/util/alert.service';
 
 @Component({
+  standalone: false,
   selector: 'jhi-alert',
   templateUrl: './alert.component.html',
 })

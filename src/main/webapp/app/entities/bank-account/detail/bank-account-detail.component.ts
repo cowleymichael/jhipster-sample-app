@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { IBankAccount } from '../bank-account.model';
 
 @Component({
+  standalone: false,
   selector: 'jhi-bank-account-detail',
   templateUrl: './bank-account-detail.component.html',
 })

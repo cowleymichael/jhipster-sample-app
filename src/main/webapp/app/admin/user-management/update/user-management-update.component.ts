@@ -14,6 +14,7 @@ const newUser: IUser = {
 } as IUser;
 
 @Component({
+  standalone: false,
   selector: 'jhi-user-mgmt-update',
   templateUrl: './user-management-update.component.html',
 })

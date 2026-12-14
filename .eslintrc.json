@@ -1,14 +1,7 @@
 {
   "parser": "@typescript-eslint/parser",
   "plugins": ["@angular-eslint/eslint-plugin", "@typescript-eslint"],
-  "extends": [
-    "eslint:recommended",
-    "plugin:@typescript-eslint/recommended",
-    "plugin:@typescript-eslint/recommended-requiring-type-checking",
-    "plugin:@angular-eslint/recommended",
-    "prettier",
-    "eslint-config-prettier"
-  ],
+  "extends": ["eslint:recommended", "plugin:@typescript-eslint/recommended-type-checked", "prettier", "eslint-config-prettier"],
   "env": {
     "browser": true,
     "es6": true,
@@ -20,6 +13,19 @@
     "project": ["./tsconfig.app.json", "./src/test/javascript/cypress/tsconfig.json", "./tsconfig.spec.json"]
   },
   "rules": {
+    "@angular-eslint/component-class-suffix": "error",
+    "@angular-eslint/contextual-lifecycle": "error",
+    "@angular-eslint/directive-class-suffix": "error",
+    "@angular-eslint/no-conflicting-lifecycle": "error",
+    "@angular-eslint/no-empty-lifecycle-method": "error",
+    "@angular-eslint/no-input-rename": "error",
+    "@angular-eslint/no-inputs-metadata-property": "error",
+    "@angular-eslint/no-output-native": "error",
+    "@angular-eslint/no-output-on-prefix": "error",
+    "@angular-eslint/no-output-rename": "error",
+    "@angular-eslint/no-outputs-metadata-property": "error",
+    "@angular-eslint/use-lifecycle-interface": "warn",
+    "@angular-eslint/use-pipe-transform-interface": "error",
     "@angular-eslint/component-selector": [
       "error",
       {
@@ -37,15 +43,7 @@
       }
     ],
     "@angular-eslint/relative-url-prefix": "error",
-    "@typescript-eslint/ban-types": [
-      "error",
-      {
-        "extendDefaults": true,
-        "types": {
-          "{}": false
-        }
-      }
-    ],
+    "@typescript-eslint/no-empty-object-type": ["error", { "allowObjectTypes": "always" }],
     "@typescript-eslint/explicit-function-return-type": ["error", { "allowExpressions": true }],
     "@typescript-eslint/explicit-module-boundary-types": "off",
     "@typescript-eslint/member-ordering": [
@@ -71,7 +69,7 @@
     "@typescript-eslint/no-explicit-any": "off",
     "@typescript-eslint/no-floating-promises": "off",
     "@typescript-eslint/no-non-null-assertion": "off",
-    "@typescript-eslint/no-parameter-properties": ["warn", { "allows": ["public", "private", "protected"] }],
+    "@typescript-eslint/parameter-properties": ["warn", { "allow": ["public", "private", "protected"] }],
     "@typescript-eslint/no-shadow": ["error"],
     "@typescript-eslint/no-unnecessary-condition": "error",
     "@typescript-eslint/no-unsafe-argument": "off",
@@ -92,6 +90,13 @@
     "no-labels": "error",
     "no-new": "error",
     "no-new-wrappers": "error",
+    "no-restricted-syntax": [
+      "error",
+      {
+        "selector": "Decorator > CallExpression[callee.name=/^(Component|Directive)$/] > ObjectExpression > Property[key.name='host']",
+        "message": "Use HostBinding or HostListener instead of the host metadata property."
+      }
+    ],
     "object-shorthand": ["error", "always", { "avoidExplicitReturnArrows": true }],
     "radix": "error",
     "spaced-comment": ["warn", "always"]

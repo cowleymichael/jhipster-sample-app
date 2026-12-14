@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ILabel } from '../label.model';
 
 @Component({
+  standalone: false,
   selector: 'jhi-label-detail',
   templateUrl: './label-detail.component.html',
 })

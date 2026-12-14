@@ -13,6 +13,7 @@ import { ILabel } from 'app/entities/label/label.model';
 import { LabelService } from 'app/entities/label/service/label.service';
 
 @Component({
+  standalone: false,
   selector: 'jhi-operation-update',
   templateUrl: './operation-update.component.html',
 })

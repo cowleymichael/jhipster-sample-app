@@ -8,6 +8,7 @@ import { Alert, AlertService } from 'app/core/util/alert.service';
 import { EventManager, EventWithContent } from 'app/core/util/event-manager.service';
 
 @Component({
+  standalone: false,
   selector: 'jhi-alert-error',
   templateUrl: './alert-error.component.html',
 })
