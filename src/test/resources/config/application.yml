@@ -14,12 +14,15 @@
 # ===================================================================
 
 spring:
+  http:
+    converters:
+      preferred-json-mapper: jackson2
   application:
     name: jhipsterSampleApplication
   # Replace by 'prod, faker' to add the faker context and have sample data loaded in production
   liquibase:
     contexts: test
-  jackson:
+  jackson2:
     serialization:
       write-durations-as-timestamps: false
   mail:
@@ -67,7 +70,7 @@ jhipster:
       enabled: false
       host: localhost
       port: 5000
-      queue-size: 512
+      ring-buffer-size: 512
   security:
     authentication:
       jwt:
