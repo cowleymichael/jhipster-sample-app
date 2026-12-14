@@ -1,6 +1,7 @@
 import { Component, ElementRef, Input, Renderer2 } from '@angular/core';
 
 @Component({
+  standalone: false,
   selector: 'jhi-password-strength-bar',
   templateUrl: './password-strength-bar.component.html',
   styleUrls: ['./password-strength-bar.component.scss'],

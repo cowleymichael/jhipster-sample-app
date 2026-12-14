@@ -6,6 +6,7 @@ import { LabelService } from '../service/label.service';
 import { ITEM_DELETED_EVENT } from 'app/config/navigation.constants';
 
 @Component({
+  standalone: false,
   templateUrl: './label-delete-dialog.component.html',
 })
 export class LabelDeleteDialogComponent {

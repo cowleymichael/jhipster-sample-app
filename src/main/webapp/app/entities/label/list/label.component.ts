@@ -10,6 +10,7 @@ import { LabelDeleteDialogComponent } from '../delete/label-delete-dialog.compon
 import { SortService } from 'app/shared/sort/sort.service';
 
 @Component({
+  standalone: false,
   selector: 'jhi-label',
   templateUrl: './label.component.html',
 })

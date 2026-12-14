@@ -6,6 +6,7 @@ import { LoginService } from 'app/login/login.service';
 import { AccountService } from 'app/core/auth/account.service';
 
 @Component({
+  standalone: false,
   selector: 'jhi-login',
   templateUrl: './login.component.html',
 })

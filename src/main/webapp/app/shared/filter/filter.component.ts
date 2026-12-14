@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { IFilterOptions } from './filter.model';
 
 @Component({
+  standalone: false,
   selector: 'jhi-filter',
   templateUrl: './filter.component.html',
 })

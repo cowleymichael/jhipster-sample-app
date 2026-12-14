@@ -82,7 +82,7 @@ export class OperationService {
   ): Type[] {
     const operations: Type[] = operationsToCheck.filter(isPresent);
     if (operations.length > 0) {
-      const operationCollectionIdentifiers = operationCollection.map(operationItem => this.getOperationIdentifier(operationItem)!);
+      const operationCollectionIdentifiers = operationCollection.map(operationItem => this.getOperationIdentifier(operationItem));
       const operationsToAdd = operations.filter(operationItem => {
         const operationIdentifier = this.getOperationIdentifier(operationItem);
         if (operationCollectionIdentifiers.includes(operationIdentifier)) {

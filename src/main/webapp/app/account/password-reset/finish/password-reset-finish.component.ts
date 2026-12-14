@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { PasswordResetFinishService } from './password-reset-finish.service';
 
 @Component({
+  standalone: false,
   selector: 'jhi-password-reset-finish',
   templateUrl: './password-reset-finish.component.html',
 })
