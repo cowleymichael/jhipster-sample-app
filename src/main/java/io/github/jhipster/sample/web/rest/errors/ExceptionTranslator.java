@@ -1,5 +1,6 @@
 package io.github.jhipster.sample.web.rest.errors;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.util.Arrays;
 import java.util.Collection;
@@ -8,7 +9,6 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
@@ -17,6 +17,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageConversionException;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -204,12 +205,15 @@ public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait
             }
         }
 
+        String detail = throwable instanceof HttpRequestMethodNotSupportedException unsupportedMethod
+            ? "Request method '" + unsupportedMethod.getMethod() + "' not supported"
+            : throwable.getMessage();
         return Problem
             .builder()
             .withType(type)
             .withTitle(status.getReasonPhrase())
             .withStatus(status)
-            .withDetail(throwable.getMessage())
+            .withDetail(detail)
             .withCause(
                 Optional.ofNullable(throwable.getCause()).filter(cause -> isCausalChainsEnabled()).map(this::toProblem).orElse(null)
             );

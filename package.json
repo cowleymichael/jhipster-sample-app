@@ -161,6 +161,7 @@
     "node_modules"
   ],
   "overrides": {
+    "@babel/traverse": "7.29.18",
     "webpack": "5.74.0"
   }
 }
