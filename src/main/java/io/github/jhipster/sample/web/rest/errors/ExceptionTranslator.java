@@ -1,48 +1,38 @@
 package io.github.jhipster.sample.web.rest.errors;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataAccessException;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageConversionException;
-import org.springframework.validation.BindingResult;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.context.request.NativeWebRequest;
-import org.zalando.problem.DefaultProblem;
-import org.zalando.problem.Problem;
-import org.zalando.problem.ProblemBuilder;
-import org.zalando.problem.Status;
-import org.zalando.problem.StatusType;
-import org.zalando.problem.spring.web.advice.ProblemHandling;
-import org.zalando.problem.spring.web.advice.security.SecurityAdviceTrait;
-import org.zalando.problem.violations.ConstraintViolationProblem;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import tech.jhipster.config.JHipsterConstants;
 import tech.jhipster.web.util.HeaderUtil;
 
-/**
- * Controller advice to translate the server side exceptions to client-friendly json structures.
- * The error response follows RFC7807 - Problem Details for HTTP APIs (https://tools.ietf.org/html/rfc7807).
- */
+/** Translates server exceptions into the problem details expected by the frontend. */
 @ControllerAdvice
-public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait {
-
-    private static final String FIELD_ERRORS_KEY = "fieldErrors";
-    private static final String MESSAGE_KEY = "message";
-    private static final String PATH_KEY = "path";
-    private static final String VIOLATIONS_KEY = "violations";
+public class ExceptionTranslator extends ResponseEntityExceptionHandler {
 
     @Value("${jhipster.clientApp.name}")
     private String applicationName;
@@ -53,170 +43,128 @@ public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait
         this.env = env;
     }
 
-    /**
-     * Post-process the Problem payload to add the message key for the front-end if needed.
-     */
     @Override
-    public ResponseEntity<Problem> process(@Nullable ResponseEntity<Problem> entity, NativeWebRequest request) {
-        if (entity == null) {
-            return null;
-        }
-        Problem problem = entity.getBody();
-        if (!(problem instanceof ConstraintViolationProblem || problem instanceof DefaultProblem)) {
-            return entity;
-        }
-
-        HttpServletRequest nativeRequest = request.getNativeRequest(HttpServletRequest.class);
-        String requestUri = nativeRequest != null ? nativeRequest.getRequestURI() : StringUtils.EMPTY;
-        ProblemBuilder builder = Problem
-            .builder()
-            .withType(Problem.DEFAULT_TYPE.equals(problem.getType()) ? ErrorConstants.DEFAULT_TYPE : problem.getType())
-            .withStatus(problem.getStatus())
-            .withTitle(problem.getTitle())
-            .with(PATH_KEY, requestUri);
-
-        if (problem instanceof ConstraintViolationProblem) {
-            builder
-                .with(VIOLATIONS_KEY, ((ConstraintViolationProblem) problem).getViolations())
-                .with(MESSAGE_KEY, ErrorConstants.ERR_VALIDATION);
-        } else {
-            builder.withCause(((DefaultProblem) problem).getCause()).withDetail(problem.getDetail()).withInstance(problem.getInstance());
-            problem.getParameters().forEach(builder::with);
-            if (!problem.getParameters().containsKey(MESSAGE_KEY) && problem.getStatus() != null) {
-                builder.with(MESSAGE_KEY, "error.http." + problem.getStatus().getStatusCode());
-            }
-        }
-        return new ResponseEntity<>(builder.build(), entity.getHeaders(), entity.getStatusCode());
-    }
-
-    @Override
-    public ResponseEntity<Problem> handleMethodArgumentNotValid(MethodArgumentNotValidException ex, @Nonnull NativeWebRequest request) {
-        BindingResult result = ex.getBindingResult();
-        List<FieldErrorVM> fieldErrors = result
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+        MethodArgumentNotValidException error,
+        HttpHeaders headers,
+        HttpStatusCode status,
+        WebRequest request
+    ) {
+        List<FieldErrorVM> fields = error
+            .getBindingResult()
             .getFieldErrors()
             .stream()
-            .map(f ->
+            .map(field ->
                 new FieldErrorVM(
-                    f.getObjectName().replaceFirst("DTO$", ""),
-                    f.getField(),
-                    StringUtils.isNotBlank(f.getDefaultMessage()) ? f.getDefaultMessage() : f.getCode()
+                    field.getObjectName().replaceFirst("DTO$", ""),
+                    field.getField(),
+                    StringUtils.defaultIfBlank(field.getDefaultMessage(), field.getCode())
                 )
             )
-            .collect(Collectors.toList());
-
-        Problem problem = Problem
-            .builder()
-            .withType(ErrorConstants.CONSTRAINT_VIOLATION_TYPE)
-            .withTitle("Method argument not valid")
-            .withStatus(defaultConstraintViolationStatus())
-            .with(MESSAGE_KEY, ErrorConstants.ERR_VALIDATION)
-            .with(FIELD_ERRORS_KEY, fieldErrors)
-            .build();
-        return create(ex, problem, request);
+            .toList();
+        ProblemDetail problem = ProblemDetail.forStatus(status);
+        problem.setType(ErrorConstants.CONSTRAINT_VIOLATION_TYPE);
+        problem.setTitle("Method argument not valid");
+        problem.setProperty("message", ErrorConstants.ERR_VALIDATION);
+        problem.setProperty("fieldErrors", fields);
+        return handleExceptionInternal(error, problem, headers, status, request);
     }
 
-    @ExceptionHandler
-    public ResponseEntity<Problem> handleEmailAlreadyUsedException(
-        io.github.jhipster.sample.service.EmailAlreadyUsedException ex,
-        NativeWebRequest request
-    ) {
-        EmailAlreadyUsedException problem = new EmailAlreadyUsedException();
-        return create(
-            problem,
-            request,
-            HeaderUtil.createFailureAlert(applicationName, true, problem.getEntityName(), problem.getErrorKey(), problem.getMessage())
+    @ExceptionHandler(io.github.jhipster.sample.service.EmailAlreadyUsedException.class)
+    ResponseEntity<Object> handleEmailAlreadyUsed(NativeWebRequest request) {
+        return handleBadRequestAlert(new EmailAlreadyUsedException(), request);
+    }
+
+    @ExceptionHandler(io.github.jhipster.sample.service.UsernameAlreadyUsedException.class)
+    ResponseEntity<Object> handleUsernameAlreadyUsed(NativeWebRequest request) {
+        return handleBadRequestAlert(new LoginAlreadyUsedException(), request);
+    }
+
+    @ExceptionHandler(io.github.jhipster.sample.service.InvalidPasswordException.class)
+    ResponseEntity<Object> handleInvalidPassword(NativeWebRequest request) {
+        InvalidPasswordException error = new InvalidPasswordException();
+        return handleExceptionInternal(error, error.getBody(), HttpHeaders.EMPTY, error.getStatusCode(), request);
+    }
+
+    @ExceptionHandler(BadRequestAlertException.class)
+    ResponseEntity<Object> handleBadRequestAlert(BadRequestAlertException error, NativeWebRequest request) {
+        HttpHeaders headers = HeaderUtil.createFailureAlert(
+            applicationName,
+            true,
+            error.getEntityName(),
+            error.getErrorKey(),
+            error.getReason()
+        );
+        return handleExceptionInternal(error, error.getBody(), headers, error.getStatusCode(), request);
+    }
+
+    @ExceptionHandler(ConcurrencyFailureException.class)
+    ResponseEntity<Object> handleConcurrencyFailure(ConcurrencyFailureException error, NativeWebRequest request) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
+        problem.setProperty("message", ErrorConstants.ERR_CONCURRENCY_FAILURE);
+        return handleExceptionInternal(error, problem, HttpHeaders.EMPTY, HttpStatus.CONFLICT, request);
+    }
+
+    @ExceptionHandler({ AuthenticationException.class, AccessDeniedException.class })
+    ResponseEntity<Object> handleSecurityException(RuntimeException error, NativeWebRequest request) {
+        HttpStatus status = error instanceof AuthenticationException ? HttpStatus.UNAUTHORIZED : HttpStatus.FORBIDDEN;
+        return handleExceptionInternal(
+            error,
+            ProblemDetail.forStatusAndDetail(status, error.getMessage()),
+            HttpHeaders.EMPTY,
+            status,
+            request
         );
     }
 
-    @ExceptionHandler
-    public ResponseEntity<Problem> handleUsernameAlreadyUsedException(
-        io.github.jhipster.sample.service.UsernameAlreadyUsedException ex,
-        NativeWebRequest request
-    ) {
-        LoginAlreadyUsedException problem = new LoginAlreadyUsedException();
-        return create(
-            problem,
-            request,
-            HeaderUtil.createFailureAlert(applicationName, true, problem.getEntityName(), problem.getErrorKey(), problem.getMessage())
-        );
-    }
-
-    @ExceptionHandler
-    public ResponseEntity<Problem> handleInvalidPasswordException(
-        io.github.jhipster.sample.service.InvalidPasswordException ex,
-        NativeWebRequest request
-    ) {
-        return create(new InvalidPasswordException(), request);
-    }
-
-    @ExceptionHandler
-    public ResponseEntity<Problem> handleBadRequestAlertException(BadRequestAlertException ex, NativeWebRequest request) {
-        return create(
-            ex,
-            request,
-            HeaderUtil.createFailureAlert(applicationName, true, ex.getEntityName(), ex.getErrorKey(), ex.getMessage())
-        );
-    }
-
-    @ExceptionHandler
-    public ResponseEntity<Problem> handleConcurrencyFailure(ConcurrencyFailureException ex, NativeWebRequest request) {
-        Problem problem = Problem.builder().withStatus(Status.CONFLICT).with(MESSAGE_KEY, ErrorConstants.ERR_CONCURRENCY_FAILURE).build();
-        return create(ex, problem, request);
+    @ExceptionHandler(Exception.class)
+    ResponseEntity<Object> handleUnexpectedException(Exception error, NativeWebRequest request) {
+        ResponseStatus annotation = AnnotatedElementUtils.findMergedAnnotation(error.getClass(), ResponseStatus.class);
+        HttpStatus status = annotation == null ? HttpStatus.INTERNAL_SERVER_ERROR : annotation.code();
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, error.getMessage());
+        if (annotation != null && StringUtils.isNotBlank(annotation.reason())) {
+            problem.setTitle(annotation.reason());
+        }
+        return handleExceptionInternal(error, problem, HttpHeaders.EMPTY, status, request);
     }
 
     @Override
-    public ProblemBuilder prepare(final Throwable throwable, final StatusType status, final URI type) {
-        Collection<String> activeProfiles = Arrays.asList(env.getActiveProfiles());
-
-        if (activeProfiles.contains(JHipsterConstants.SPRING_PROFILE_PRODUCTION)) {
-            if (throwable instanceof HttpMessageConversionException) {
-                return Problem
-                    .builder()
-                    .withType(type)
-                    .withTitle(status.getReasonPhrase())
-                    .withStatus(status)
-                    .withDetail("Unable to convert http message")
-                    .withCause(
-                        Optional.ofNullable(throwable.getCause()).filter(cause -> isCausalChainsEnabled()).map(this::toProblem).orElse(null)
-                    );
-            }
-            if (throwable instanceof DataAccessException) {
-                return Problem
-                    .builder()
-                    .withType(type)
-                    .withTitle(status.getReasonPhrase())
-                    .withStatus(status)
-                    .withDetail("Failure during data access")
-                    .withCause(
-                        Optional.ofNullable(throwable.getCause()).filter(cause -> isCausalChainsEnabled()).map(this::toProblem).orElse(null)
-                    );
-            }
-            if (containsPackageName(throwable.getMessage())) {
-                return Problem
-                    .builder()
-                    .withType(type)
-                    .withTitle(status.getReasonPhrase())
-                    .withStatus(status)
-                    .withDetail("Unexpected runtime exception")
-                    .withCause(
-                        Optional.ofNullable(throwable.getCause()).filter(cause -> isCausalChainsEnabled()).map(this::toProblem).orElse(null)
-                    );
+    protected ResponseEntity<Object> handleExceptionInternal(
+        Exception error,
+        Object body,
+        HttpHeaders headers,
+        HttpStatusCode status,
+        WebRequest request
+    ) {
+        if (body == null && error instanceof org.springframework.web.ErrorResponse response) {
+            body = response.getBody();
+        }
+        ProblemDetail problem = body instanceof ProblemDetail details ? details : ProblemDetail.forStatus(status);
+        if (error instanceof HttpRequestMethodNotSupportedException unsupported) {
+            problem.setDetail("Request method '" + unsupported.getMethod() + "' not supported");
+        }
+        if (URI.create("about:blank").equals(problem.getType())) {
+            problem.setType(ErrorConstants.DEFAULT_TYPE);
+        }
+        if (problem.getProperties() == null || !problem.getProperties().containsKey("message")) {
+            problem.setProperty("message", "error.http." + status.value());
+        }
+        if (request instanceof NativeWebRequest nativeRequest) {
+            HttpServletRequest servletRequest = nativeRequest.getNativeRequest(HttpServletRequest.class);
+            problem.setProperty("path", servletRequest == null ? "" : servletRequest.getRequestURI());
+        }
+        if (env.acceptsProfiles(Profiles.of(JHipsterConstants.SPRING_PROFILE_PRODUCTION))) {
+            if (error instanceof HttpMessageConversionException) {
+                problem.setDetail("Unable to convert http message");
+            } else if (error instanceof DataAccessException) {
+                problem.setDetail("Failure during data access");
+            } else if (StringUtils.containsAny(problem.getDetail(), "org.", "java.", "net.", "javax.", "jakarta.", "com.", "io.", "de.")) {
+                problem.setDetail("Unexpected runtime exception");
             }
         }
-
-        return Problem
-            .builder()
-            .withType(type)
-            .withTitle(status.getReasonPhrase())
-            .withStatus(status)
-            .withDetail(throwable.getMessage())
-            .withCause(
-                Optional.ofNullable(throwable.getCause()).filter(cause -> isCausalChainsEnabled()).map(this::toProblem).orElse(null)
-            );
-    }
-
-    private boolean containsPackageName(String message) {
-        // This list is for sure not complete
-        return StringUtils.containsAny(message, "org.", "java.", "net.", "javax.", "com.", "io.", "de.", "io.github.jhipster.sample");
+        HttpHeaders responseHeaders = new HttpHeaders();
+        responseHeaders.putAll(headers);
+        responseHeaders.setContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        return super.handleExceptionInternal(error, problem, responseHeaders, status, request);
     }
 }
