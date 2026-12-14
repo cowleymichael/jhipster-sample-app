@@ -4,6 +4,7 @@ import { ConfigurationService } from './configuration.service';
 import { Bean, PropertySource } from './configuration.model';
 
 @Component({
+  standalone: false,
   selector: 'jhi-configuration',
   templateUrl: './configuration.component.html',
 })

@@ -3,6 +3,7 @@ import { Component, Input } from '@angular/core';
 import { GarbageCollector } from 'app/admin/metrics/metrics.model';
 
 @Component({
+  standalone: false,
   selector: 'jhi-metrics-garbagecollector',
   templateUrl: './metrics-garbagecollector.component.html',
 })

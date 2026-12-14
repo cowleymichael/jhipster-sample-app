@@ -6,6 +6,7 @@ import { OperationService } from '../service/operation.service';
 import { ITEM_DELETED_EVENT } from 'app/config/navigation.constants';
 
 @Component({
+  standalone: false,
   templateUrl: './operation-delete-dialog.component.html',
 })
 export class OperationDeleteDialogComponent {

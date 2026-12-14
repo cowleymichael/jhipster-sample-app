@@ -5,6 +5,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TranslateDirective } from './translate.directive';
 
 @Component({
+  standalone: false,
   template: ` <div jhiTranslate="test"></div> `,
 })
 class TestTranslateDirectiveComponent {}

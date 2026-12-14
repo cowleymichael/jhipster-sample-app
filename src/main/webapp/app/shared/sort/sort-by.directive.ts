@@ -7,6 +7,7 @@ import { faSort, faSortDown, faSortUp, IconDefinition } from '@fortawesome/free-
 import { SortDirective } from './sort.directive';
 
 @Directive({
+  standalone: false,
   selector: '[jhiSortBy]',
 })
 export class SortByDirective<T> implements AfterContentInit, OnDestroy {
@@ -48,8 +49,7 @@ export class SortByDirective<T> implements AfterContentInit, OnDestroy {
       if (this.sort.predicate === this.jhiSortBy) {
         icon = this.sort.ascending ? this.sortAscIcon : this.sortDescIcon;
       }
-      this.iconComponent.icon = icon.iconName;
-      this.iconComponent.render();
+      this.iconComponent.icon.set(icon.iconName);
     }
   }
 }

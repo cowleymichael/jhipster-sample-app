@@ -4,6 +4,7 @@ import { Subscription } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 
 @Component({
+  standalone: false,
   selector: 'jhi-error',
   templateUrl: './error.component.html',
 })

@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { IOperation } from '../operation.model';
 
 @Component({
+  standalone: false,
   selector: 'jhi-operation-detail',
   templateUrl: './operation-detail.component.html',
 })

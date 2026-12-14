@@ -7,6 +7,7 @@ import { Health, HealthDetails, HealthStatus } from './health.model';
 import { HealthModalComponent } from './modal/health-modal.component';
 
 @Component({
+  standalone: false,
   selector: 'jhi-health',
   templateUrl: './health.component.html',
 })

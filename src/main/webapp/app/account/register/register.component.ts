@@ -7,6 +7,7 @@ import { EMAIL_ALREADY_USED_TYPE, LOGIN_ALREADY_USED_TYPE } from 'app/config/err
 import { RegisterService } from './register.service';
 
 @Component({
+  standalone: false,
   selector: 'jhi-register',
   templateUrl: './register.component.html',
 })
