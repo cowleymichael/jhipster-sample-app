@@ -24,7 +24,11 @@ class ClientForwardControllerTest {
     @BeforeEach
     public void setup() {
         ClientForwardController clientForwardController = new ClientForwardController();
-        this.restMockMvc = MockMvcBuilders.standaloneSetup(clientForwardController, new TestController()).build();
+        this.restMockMvc =
+            MockMvcBuilders
+                .standaloneSetup(clientForwardController, new TestController())
+                .setCustomHandlerMapping(ClientForwardController.ClientForwardHandlerMapping::new)
+                .build();
     }
 
     @Test
