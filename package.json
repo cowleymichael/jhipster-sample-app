@@ -164,6 +164,16 @@
     "@angular/build": {
       "beasties": "0.5.7"
     },
-    "webpack": "5.112.0"
+    "webpack": "5.112.0",
+    "folder-hash@4.0.2": {
+      "minimatch@~5.0.0": "5.1.9"
+    },
+    "generator-jhipster@7.9.3": {
+      "minimatch@5.1.0": "5.1.9",
+      "semver@7.3.7": "7.5.2"
+    },
+    "pa11y@6.2.3": {
+      "semver@~7.3.5": "7.5.2"
+    }
   }
 }
