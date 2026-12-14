@@ -161,6 +161,29 @@
     "node_modules"
   ],
   "overrides": {
-    "webpack": "5.74.0"
+    "webpack": "5.74.0",
+    "@angular-devkit/build-angular@14.2.1": {
+      "minimatch@5.1.0": "5.1.9",
+      "semver@7.3.7": "7.5.2"
+    },
+    "@angular/cli@14.2.1": {
+      "semver@7.3.7": "7.5.2"
+    },
+    "browserslist@4.28.7": {
+      "node-releases": "2.0.44"
+    },
+    "core-js-compat@3.25.0": {
+      "semver@7.0.0": "7.5.2"
+    },
+    "folder-hash@4.0.2": {
+      "minimatch@~5.0.0": "5.1.9"
+    },
+    "generator-jhipster@7.9.3": {
+      "minimatch@5.1.0": "5.1.9",
+      "semver@7.3.7": "7.5.2"
+    },
+    "pa11y@6.2.3": {
+      "semver@~7.3.5": "7.5.2"
+    }
   }
 }
