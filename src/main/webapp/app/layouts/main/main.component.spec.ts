@@ -4,7 +4,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, RouterEvent, NavigationEnd, NavigationStart } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { Subject, of } from 'rxjs';
-import { TranslateModule, TranslateService, LangChangeEvent } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { AccountService } from 'app/core/auth/account.service';
 
@@ -56,12 +56,10 @@ describe('MainComponent', () => {
     const childRoutePageTitle = 'childTitle';
     const navigationEnd = new NavigationEnd(1, '', '');
     const navigationStart = new NavigationStart(1, '');
-    const langChangeEvent: LangChangeEvent = { lang: 'en', translations: null };
 
     beforeEach(() => {
       routerState.snapshot.root = { data: {} };
       jest.spyOn(translateService, 'get').mockImplementation((key: string | string[]) => of(`${key as string} translated`));
-      translateService.currentLang = 'en';
       jest.spyOn(titleService, 'setTitle');
       comp.ngOnInit();
     });
@@ -128,7 +126,7 @@ describe('MainComponent', () => {
     describe('language change', () => {
       it('should set page title to default title if pageTitle is missing on routes', () => {
         // WHEN
-        translateService.onLangChange.emit(langChangeEvent);
+        translateService.use('en');
 
         // THEN
         expect(translateService.get).toHaveBeenCalledWith(defaultPageTitle);
@@ -140,7 +138,7 @@ describe('MainComponent', () => {
         routerState.snapshot.root.data = { pageTitle: parentRoutePageTitle };
 
         // WHEN
-        translateService.onLangChange.emit(langChangeEvent);
+        translateService.use('en');
 
         // THEN
         expect(translateService.get).toHaveBeenCalledWith(parentRoutePageTitle);
@@ -153,7 +151,7 @@ describe('MainComponent', () => {
         routerState.snapshot.root.firstChild = { data: { pageTitle: childRoutePageTitle } };
 
         // WHEN
-        translateService.onLangChange.emit(langChangeEvent);
+        translateService.use('en');
 
         // THEN
         expect(translateService.get).toHaveBeenCalledWith(childRoutePageTitle);
@@ -166,7 +164,7 @@ describe('MainComponent', () => {
         routerState.snapshot.root.firstChild = { data: {} };
 
         // WHEN
-        translateService.onLangChange.emit(langChangeEvent);
+        translateService.use('en');
 
         // THEN
         expect(translateService.get).toHaveBeenCalledWith(parentRoutePageTitle);
@@ -181,13 +179,13 @@ describe('MainComponent', () => {
       comp.ngOnInit();
 
       // WHEN
-      translateService.onLangChange.emit({ lang: 'lang1', translations: null });
+      translateService.use('lang1');
 
       // THEN
       expect(document.querySelector('html')?.getAttribute('lang')).toEqual('lang1');
 
       // WHEN
-      translateService.onLangChange.emit({ lang: 'lang2', translations: null });
+      translateService.use('lang2');
 
       // THEN
       expect(document.querySelector('html')?.getAttribute('lang')).toEqual('lang2');

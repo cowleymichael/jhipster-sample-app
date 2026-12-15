@@ -35,8 +35,7 @@
         <dt><span jhiTranslate="jhipsterSampleApplicationApp.operation.label">Label</span></dt>
         <dd>
           <span *ngFor="let label of operation.labels; let last = last">
-            <a [routerLink]="['/label', label.id, 'view']">{{ label.label }}</a
-            >{{ last ? '' : ', ' }}
+            <a [routerLink]="['/label', label.id, 'view']">{{ label.label }}</a>{{ last ? '' : ', ' }}
           </span>
         </dd>
       </dl>

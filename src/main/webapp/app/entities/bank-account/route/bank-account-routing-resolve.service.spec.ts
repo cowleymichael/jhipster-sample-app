@@ -51,7 +51,7 @@ describe('BankAccount routing resolve service', () => {
       });
 
       // THEN
-      expect(service.find).toBeCalledWith(123);
+      expect(service.find).toHaveBeenCalledWith(123);
       expect(resultBankAccount).toEqual({ id: 123 });
     });
 
@@ -66,7 +66,7 @@ describe('BankAccount routing resolve service', () => {
       });
 
       // THEN
-      expect(service.find).not.toBeCalled();
+      expect(service.find).not.toHaveBeenCalled();
       expect(resultBankAccount).toEqual(null);
     });
 
@@ -81,7 +81,7 @@ describe('BankAccount routing resolve service', () => {
       });
 
       // THEN
-      expect(service.find).toBeCalledWith(123);
+      expect(service.find).toHaveBeenCalledWith(123);
       expect(resultBankAccount).toEqual(undefined);
       expect(mockRouter.navigate).toHaveBeenCalledWith(['404']);
     });

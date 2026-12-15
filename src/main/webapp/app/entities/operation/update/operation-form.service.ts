@@ -68,7 +68,7 @@ export class OperationFormService {
   }
 
   getOperation(form: OperationFormGroup): IOperation | NewOperation {
-    return this.convertOperationRawValueToOperation(form.getRawValue() as OperationFormRawValue | NewOperationFormRawValue);
+    return this.convertOperationRawValueToOperation(form.getRawValue());
   }
 
   resetForm(form: OperationFormGroup, operation: OperationFormGroupInput): void {
@@ -77,7 +77,7 @@ export class OperationFormService {
       {
         ...operationRawValue,
         id: { value: operationRawValue.id, disabled: true },
-      } as any /* cast to workaround https://github.com/angular/angular/issues/46458 */
+      } /* cast to workaround https://github.com/angular/angular/issues/46458 */
     );
   }
 

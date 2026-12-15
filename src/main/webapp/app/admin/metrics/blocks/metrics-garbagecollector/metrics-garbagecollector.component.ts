@@ -1,8 +1,10 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
 import { GarbageCollector } from 'app/admin/metrics/metrics.model';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'jhi-metrics-garbagecollector',
   templateUrl: './metrics-garbagecollector.component.html',
 })

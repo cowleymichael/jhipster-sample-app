@@ -28,7 +28,10 @@ export type EntityArrayResponseType = HttpResponse<IOperation[]>;
 export class OperationService {
   protected resourceUrl = this.applicationConfigService.getEndpointFor('api/operations');
 
-  constructor(protected http: HttpClient, protected applicationConfigService: ApplicationConfigService) {}
+  constructor(
+    protected http: HttpClient,
+    protected applicationConfigService: ApplicationConfigService
+  ) {}
 
   create(operation: NewOperation): Observable<EntityResponseType> {
     const copy = this.convertDateFromClient(operation);
@@ -82,7 +85,7 @@ export class OperationService {
   ): Type[] {
     const operations: Type[] = operationsToCheck.filter(isPresent);
     if (operations.length > 0) {
-      const operationCollectionIdentifiers = operationCollection.map(operationItem => this.getOperationIdentifier(operationItem)!);
+      const operationCollectionIdentifiers = operationCollection.map(operationItem => this.getOperationIdentifier(operationItem));
       const operationsToAdd = operations.filter(operationItem => {
         const operationIdentifier = this.getOperationIdentifier(operationItem);
         if (operationCollectionIdentifiers.includes(operationIdentifier)) {

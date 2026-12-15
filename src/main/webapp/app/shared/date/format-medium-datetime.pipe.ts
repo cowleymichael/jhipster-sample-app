@@ -3,6 +3,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 import dayjs from 'dayjs/esm';
 
 @Pipe({
+  standalone: false,
   name: 'formatMediumDatetime',
 })
 export class FormatMediumDatetimePipe implements PipeTransform {

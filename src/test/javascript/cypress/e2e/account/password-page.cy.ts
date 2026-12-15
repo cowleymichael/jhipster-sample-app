@@ -8,11 +8,8 @@ import {
 } from '../../support/commands';
 
 describe('/account/password', () => {
-  const username = Cypress.env('E2E_USERNAME') ?? 'user';
-  const password = Cypress.env('E2E_PASSWORD') ?? 'user';
-
   beforeEach(() => {
-    cy.login(username, password);
+    cy.loginAs('user');
     cy.visit('/account/password');
   });
 
@@ -27,20 +24,22 @@ describe('/account/password', () => {
   });
 
   it('requires current password', () => {
-    cy.get(currentPasswordSelector)
-      .should('have.class', classInvalid)
-      .type('wrong-current-password')
-      .blur()
-      .should('have.class', classValid);
+    cy.get(currentPasswordSelector).should('have.class', classInvalid).type('wrong-current-password');
+    cy.get(currentPasswordSelector).blur();
+    cy.get(currentPasswordSelector).should('have.class', classValid);
   });
 
   it('requires new password', () => {
-    cy.get(newPasswordSelector).should('have.class', classInvalid).type('jhipster').blur().should('have.class', classValid);
+    cy.get(newPasswordSelector).should('have.class', classInvalid).type('jhipster');
+    cy.get(newPasswordSelector).blur();
+    cy.get(newPasswordSelector).should('have.class', classValid);
   });
 
   it('requires confirm new password', () => {
     cy.get(newPasswordSelector).type('jhipster');
-    cy.get(confirmPasswordSelector).should('have.class', classInvalid).type('jhipster').blur().should('have.class', classValid);
+    cy.get(confirmPasswordSelector).should('have.class', classInvalid).type('jhipster');
+    cy.get(confirmPasswordSelector).blur();
+    cy.get(confirmPasswordSelector).should('have.class', classValid);
   });
 
   it('should fail to update password when using incorrect current password', () => {
@@ -48,14 +47,16 @@ describe('/account/password', () => {
     cy.get(newPasswordSelector).type('jhipster');
     cy.get(confirmPasswordSelector).type('jhipster');
     cy.get(submitPasswordSelector).click();
-    cy.wait('@passwordSave').then(({ response }) => expect(response.statusCode).to.equal(400));
+    cy.wait('@passwordSave').then(({ response }) => expect(response?.statusCode).to.equal(400));
   });
 
   it('should be able to update password', () => {
-    cy.get(currentPasswordSelector).type(password);
-    cy.get(newPasswordSelector).type(password);
-    cy.get(confirmPasswordSelector).type(password);
+    cy.testAccount('user').then(({ password }) => {
+      cy.get(currentPasswordSelector).type(password, { log: false });
+      cy.get(newPasswordSelector).type(password, { log: false });
+      cy.get(confirmPasswordSelector).type(password, { log: false });
+    });
     cy.get(submitPasswordSelector).click();
-    cy.wait('@passwordSave').then(({ response }) => expect(response.statusCode).to.equal(200));
+    cy.wait('@passwordSave').then(({ response }) => expect(response?.statusCode).to.equal(200));
   });
 });

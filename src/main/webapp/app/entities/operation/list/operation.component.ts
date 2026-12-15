@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { HttpHeaders } from '@angular/common/http';
 import { ActivatedRoute, Data, ParamMap, Router } from '@angular/router';
 import { combineLatest, filter, Observable, switchMap, tap } from 'rxjs';
@@ -13,6 +13,8 @@ import { OperationDeleteDialogComponent } from '../delete/operation-delete-dialo
 import { ParseLinks } from 'app/core/util/parse-links.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'jhi-operation',
   templateUrl: './operation.component.html',
 })

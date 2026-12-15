@@ -28,7 +28,9 @@
       "otherEntityName": "bankAccount",
       "relationshipId": 1,
       "relationshipName": "bankAccount",
-      "relationshipType": "many-to-one"
+      "relationshipType": "many-to-one",
+      "relationshipSide": "left",
+      "otherEntityRelationshipName": "operation"
     },
     {
       "otherEntityField": "label",
@@ -36,7 +38,9 @@
       "ownerSide": true,
       "relationshipId": 2,
       "relationshipName": "label",
-      "relationshipType": "many-to-many"
+      "relationshipType": "many-to-many",
+      "relationshipSide": "left",
+      "otherEntityRelationshipName": "operation"
     }
   ]
 }

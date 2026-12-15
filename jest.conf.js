@@ -1,22 +1,23 @@
 const { pathsToModuleNameMapper } = require('ts-jest');
+const { createCjsPreset } = require('jest-preset-angular/presets');
 
 const {
-  compilerOptions: { paths = {}, baseUrl = './' },
+  compilerOptions: { paths },
 } = require('./tsconfig.json');
 const environment = require('./webpack/environment');
 
 module.exports = {
+  ...createCjsPreset(),
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|dayjs/esm)'],
-  resolver: 'jest-preset-angular/build/resolvers/ng-jest-resolver.js',
   globals: {
     ...environment,
   },
-  roots: ['<rootDir>', `<rootDir>/${baseUrl}`],
-  modulePaths: [`<rootDir>/${baseUrl}`],
+  roots: ['<rootDir>/src/main/webapp'],
   setupFiles: ['jest-date-mock'],
+  setupFilesAfterEnv: ['<rootDir>/webpack/jest.setup.js'],
   cacheDirectory: '<rootDir>/target/jest-cache',
   coverageDirectory: '<rootDir>/target/test-results/',
-  moduleNameMapper: pathsToModuleNameMapper(paths, { prefix: `<rootDir>/${baseUrl}/` }),
+  moduleNameMapper: pathsToModuleNameMapper(paths, { prefix: '<rootDir>/' }),
   reporters: [
     'default',
     ['jest-junit', { outputDirectory: '<rootDir>/target/test-results/', outputName: 'TESTS-results-jest.xml' }],

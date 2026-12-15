@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/no-namespace */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import {
   navbarSelector,
   adminMenuSelector,
@@ -14,31 +11,38 @@ import {
 } from './commands';
 
 Cypress.Commands.add('clickOnLoginItem', () => {
-  return cy.get(navbarSelector).get(accountMenuSelector).click().get(loginItemSelector).click();
+  cy.get(navbarSelector).get(accountMenuSelector).click();
+  return cy.get(loginItemSelector).click();
 });
 
 Cypress.Commands.add('clickOnLogoutItem', () => {
-  return cy.get(navbarSelector).get(accountMenuSelector).click().get(logoutItemSelector).click();
+  cy.get(navbarSelector).get(accountMenuSelector).click();
+  return cy.get(logoutItemSelector).click();
 });
 
 Cypress.Commands.add('clickOnRegisterItem', () => {
-  return cy.get(navbarSelector).get(accountMenuSelector).click().get(registerItemSelector).click();
+  cy.get(navbarSelector).get(accountMenuSelector).click();
+  return cy.get(registerItemSelector).click();
 });
 
 Cypress.Commands.add('clickOnSettingsItem', () => {
-  return cy.get(navbarSelector).get(accountMenuSelector).click().get(settingsItemSelector).click();
+  cy.get(navbarSelector).get(accountMenuSelector).click();
+  return cy.get(settingsItemSelector).click();
 });
 
 Cypress.Commands.add('clickOnPasswordItem', () => {
-  return cy.get(navbarSelector).get(accountMenuSelector).click().get(passwordItemSelector).click();
+  cy.get(navbarSelector).get(accountMenuSelector).click();
+  return cy.get(passwordItemSelector).click();
 });
 
 Cypress.Commands.add('clickOnAdminMenuItem', (item: string) => {
-  return cy.get(navbarSelector).get(adminMenuSelector).click().get(`.dropdown-item[href="/admin/${item}"]`).click();
+  cy.get(navbarSelector).get(adminMenuSelector).click();
+  return cy.get(`.dropdown-item[href="/admin/${item}"]`).click();
 });
 
 Cypress.Commands.add('clickOnEntityMenuItem', (entityName: string) => {
-  return cy.get(navbarSelector).get(entityItemSelector).click().get(`.dropdown-item[href="/${entityName}"]`).click({ force: true });
+  cy.get(navbarSelector).get(entityItemSelector).click();
+  return cy.get(`.dropdown-item[href="/${entityName}"]`).click({ force: true });
 });
 
 declare global {

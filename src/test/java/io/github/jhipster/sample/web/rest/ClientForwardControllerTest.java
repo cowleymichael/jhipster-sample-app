@@ -24,11 +24,9 @@ class ClientForwardControllerTest {
     @BeforeEach
     public void setup() {
         ClientForwardController clientForwardController = new ClientForwardController();
-        this.restMockMvc =
-            MockMvcBuilders
-                .standaloneSetup(clientForwardController, new TestController())
-                .addFilters(ClientForwardController.clientTrailingSlashFilter().getFilter())
-                .build();
+        this.restMockMvc = MockMvcBuilders.standaloneSetup(clientForwardController, new TestController())
+            .addFilters(ClientForwardController.clientTrailingSlashFilter().getFilter())
+            .build();
     }
 
     @Test

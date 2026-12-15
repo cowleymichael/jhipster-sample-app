@@ -13,14 +13,12 @@ import {
 describe('BankAccount e2e test', () => {
   const bankAccountPageUrl = '/bank-account';
   const bankAccountPageUrlPattern = new RegExp('/bank-account(\\?.*)?$');
-  const username = Cypress.env('E2E_USERNAME') ?? 'user';
-  const password = Cypress.env('E2E_PASSWORD') ?? 'user';
   const bankAccountSample = { name: 'Refined Visionary', balance: 14517 };
 
-  let bankAccount;
+  let bankAccount: { id: number } | undefined;
 
   beforeEach(() => {
-    cy.login(username, password);
+    cy.loginAs('user');
   });
 
   beforeEach(() => {
@@ -44,6 +42,7 @@ describe('BankAccount e2e test', () => {
     cy.visit('/');
     cy.clickOnEntityMenuItem('bank-account');
     cy.wait('@entitiesRequest').then(({ response }) => {
+      if (!response) throw new Error('Missing entity list response');
       if (response.body.length === 0) {
         cy.get(entityTableSelector).should('not.exist');
       } else {
@@ -68,7 +67,7 @@ describe('BankAccount e2e test', () => {
         cy.get(entityCreateSaveButtonSelector).should('exist');
         cy.get(entityCreateCancelButtonSelector).click();
         cy.wait('@entitiesRequest').then(({ response }) => {
-          expect(response.statusCode).to.equal(200);
+          expect(response?.statusCode).to.equal(200);
         });
         cy.url().should('match', bankAccountPageUrlPattern);
       });
@@ -76,7 +75,7 @@ describe('BankAccount e2e test', () => {
 
     describe('with existing value', () => {
       beforeEach(() => {
-        cy.authenticatedRequest({
+        cy.authenticatedRequest<{ id: number }>({
           method: 'POST',
           url: '/api/bank-accounts',
           body: bankAccountSample,
@@ -106,7 +105,7 @@ describe('BankAccount e2e test', () => {
         cy.getEntityDetailsHeading('bankAccount');
         cy.get(entityDetailsBackButtonSelector).click();
         cy.wait('@entitiesRequest').then(({ response }) => {
-          expect(response.statusCode).to.equal(200);
+          expect(response?.statusCode).to.equal(200);
         });
         cy.url().should('match', bankAccountPageUrlPattern);
       });
@@ -117,7 +116,7 @@ describe('BankAccount e2e test', () => {
         cy.get(entityCreateSaveButtonSelector).should('exist');
         cy.get(entityCreateCancelButtonSelector).click();
         cy.wait('@entitiesRequest').then(({ response }) => {
-          expect(response.statusCode).to.equal(200);
+          expect(response?.statusCode).to.equal(200);
         });
         cy.url().should('match', bankAccountPageUrlPattern);
       });
@@ -127,7 +126,7 @@ describe('BankAccount e2e test', () => {
         cy.getEntityCreateUpdateHeading('BankAccount');
         cy.get(entityCreateSaveButtonSelector).click();
         cy.wait('@entitiesRequest').then(({ response }) => {
-          expect(response.statusCode).to.equal(200);
+          expect(response?.statusCode).to.equal(200);
         });
         cy.url().should('match', bankAccountPageUrlPattern);
       });
@@ -137,10 +136,10 @@ describe('BankAccount e2e test', () => {
         cy.getEntityDeleteDialogHeading('bankAccount').should('exist');
         cy.get(entityConfirmDeleteButtonSelector).click();
         cy.wait('@deleteEntityRequest').then(({ response }) => {
-          expect(response.statusCode).to.equal(204);
+          expect(response?.statusCode).to.equal(204);
         });
         cy.wait('@entitiesRequest').then(({ response }) => {
-          expect(response.statusCode).to.equal(200);
+          expect(response?.statusCode).to.equal(200);
         });
         cy.url().should('match', bankAccountPageUrlPattern);
 
@@ -157,18 +156,20 @@ describe('BankAccount e2e test', () => {
     });
 
     it('should create an instance of BankAccount', () => {
-      cy.get(`[data-cy="name"]`).type('experiences withdrawal').should('have.value', 'experiences withdrawal');
+      cy.get(`[data-cy="name"]`).type('experiences withdrawal');
+      cy.get(`[data-cy="name"]`).should('have.value', 'experiences withdrawal');
 
-      cy.get(`[data-cy="balance"]`).type('93119').should('have.value', '93119');
+      cy.get(`[data-cy="balance"]`).type('93119');
+      cy.get(`[data-cy="balance"]`).should('have.value', '93119');
 
       cy.get(entityCreateSaveButtonSelector).click();
 
       cy.wait('@postEntityRequest').then(({ response }) => {
-        expect(response.statusCode).to.equal(201);
-        bankAccount = response.body;
+        expect(response?.statusCode).to.equal(201);
+        bankAccount = response?.body;
       });
       cy.wait('@entitiesRequest').then(({ response }) => {
-        expect(response.statusCode).to.equal(200);
+        expect(response?.statusCode).to.equal(200);
       });
       cy.url().should('match', bankAccountPageUrlPattern);
     });

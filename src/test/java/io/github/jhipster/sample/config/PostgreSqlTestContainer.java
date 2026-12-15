@@ -23,12 +23,11 @@ public class PostgreSqlTestContainer implements SqlTestContainer {
     @Override
     public void afterPropertiesSet() {
         if (null == postgreSQLContainer) {
-            postgreSQLContainer =
-                new PostgreSQLContainer("postgres:16.16")
-                    .withDatabaseName("jhipsterSampleApplication")
-                    .withTmpFs(Map.of("/testtmpfs", "rw"))
-                    .withLogConsumer(new Slf4jLogConsumer(log))
-                    .withReuse(true);
+            postgreSQLContainer = new PostgreSQLContainer("postgres:16.16")
+                .withDatabaseName("jhipsterSampleApplication")
+                .withTmpFs(Map.of("/testtmpfs", "rw"))
+                .withLogConsumer(new Slf4jLogConsumer(log))
+                .withReuse(true);
         }
         if (!postgreSQLContainer.isRunning()) {
             postgreSQLContainer.start();

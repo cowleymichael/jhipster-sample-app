@@ -5,6 +5,7 @@ import { MetricsService } from './metrics.service';
 import { Metrics, Thread } from './metrics.model';
 
 @Component({
+  standalone: false,
   selector: 'jhi-metrics',
   templateUrl: './metrics.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -14,7 +15,10 @@ export class MetricsComponent implements OnInit {
   threads?: Thread[];
   updatingMetrics = true;
 
-  constructor(private metricsService: MetricsService, private changeDetector: ChangeDetectorRef) {}
+  constructor(
+    private metricsService: MetricsService,
+    private changeDetector: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.refresh();

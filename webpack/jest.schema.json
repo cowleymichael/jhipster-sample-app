@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "properties": {
+    "configPath": { "type": "string" },
+    "coverage": { "type": "boolean" },
+    "logHeapUsage": { "type": "boolean" },
+    "maxWorkers": { "type": ["integer", "string"], "alias": "w" },
+    "watch": { "type": "boolean" },
+    "watchAll": { "type": "boolean" },
+    "verbose": { "type": "boolean" },
+    "runInBand": { "type": "boolean", "alias": "i" },
+    "testNamePattern": { "type": "string", "alias": "t" },
+    "testPathPatterns": { "type": "array", "items": { "type": "string" } }
+  },
+  "required": ["configPath"],
+  "additionalProperties": false
+}

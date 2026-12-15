@@ -19,7 +19,8 @@
       "ownerSide": false,
       "relationshipId": 1,
       "relationshipName": "operation",
-      "relationshipType": "many-to-many"
+      "relationshipType": "many-to-many",
+      "relationshipSide": "right"
     }
   ]
 }

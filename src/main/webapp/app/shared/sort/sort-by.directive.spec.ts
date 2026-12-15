@@ -1,4 +1,4 @@
-import { Component, DebugElement } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FaIconComponent, FaIconLibrary } from '@fortawesome/angular-fontawesome';
@@ -8,6 +8,8 @@ import { SortByDirective } from './sort-by.directive';
 import { SortDirective } from './sort.directive';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <table>
       <thead>
@@ -37,7 +39,8 @@ describe('Directive: SortByDirective', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [TestSortByDirectiveComponent, SortDirective, SortByDirective, FaIconComponent],
+      imports: [FaIconComponent],
+      declarations: [TestSortByDirectiveComponent, SortDirective, SortByDirective],
     });
     fixture = TestBed.createComponent(TestSortByDirectiveComponent);
     component = fixture.componentInstance;
@@ -55,7 +58,7 @@ describe('Directive: SortByDirective', () => {
     // THEN
     expect(sortByDirective.jhiSortBy).toEqual('name');
     expect(component.predicate).toEqual('id');
-    expect(sortByDirective.iconComponent?.icon).toEqual('sort');
+    expect(sortByDirective.iconComponent?.icon()).toEqual('sort');
     expect(component.transition).toHaveBeenCalledTimes(0);
   });
 
@@ -72,7 +75,7 @@ describe('Directive: SortByDirective', () => {
     expect(sortByDirective.jhiSortBy).toEqual('name');
     expect(component.predicate).toEqual('name');
     expect(component.ascending).toEqual(true);
-    expect(sortByDirective.iconComponent?.icon).toEqual(faSortUp.iconName);
+    expect(sortByDirective.iconComponent?.icon()).toEqual(faSortUp.iconName);
     expect(component.transition).toHaveBeenCalledTimes(0);
   });
 
@@ -90,7 +93,7 @@ describe('Directive: SortByDirective', () => {
     // THEN
     expect(component.predicate).toEqual('name');
     expect(component.ascending).toEqual(false);
-    expect(sortByDirective.iconComponent?.icon).toEqual(faSortDown.iconName);
+    expect(sortByDirective.iconComponent?.icon()).toEqual(faSortDown.iconName);
     expect(component.transition).toHaveBeenCalledTimes(1);
     expect(component.transition).toHaveBeenCalledWith({ predicate: 'name', ascending: false });
   });
@@ -113,7 +116,7 @@ describe('Directive: SortByDirective', () => {
     // THEN
     expect(component.predicate).toEqual('name');
     expect(component.ascending).toEqual(true);
-    expect(sortByDirective.iconComponent?.icon).toEqual(faSortUp.iconName);
+    expect(sortByDirective.iconComponent?.icon()).toEqual(faSortUp.iconName);
     expect(component.transition).toHaveBeenCalledTimes(2);
     expect(component.transition).toHaveBeenNthCalledWith(1, { predicate: 'name', ascending: false });
     expect(component.transition).toHaveBeenNthCalledWith(2, { predicate: 'name', ascending: true });

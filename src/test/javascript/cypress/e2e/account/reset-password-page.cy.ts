@@ -8,12 +8,10 @@ import {
 } from '../../support/commands';
 
 describe('forgot your password', () => {
-  const username = Cypress.env('E2E_USERNAME') ?? 'user';
-
   beforeEach(() => {
     cy.visit('');
     cy.clickOnLoginItem();
-    cy.get(usernameLoginSelector).type(username);
+    cy.testAccount('user').then(({ username }) => cy.get(usernameLoginSelector).type(username, { log: false }));
     cy.get(forgetYourPasswordSelector).click();
   });
 
@@ -29,6 +27,6 @@ describe('forgot your password', () => {
   it('should be able to init reset password', () => {
     cy.get(emailResetPasswordSelector).type('user@gmail.com');
     cy.get(submitInitResetPasswordSelector).click({ force: true });
-    cy.wait('@initResetPassword').then(({ response }) => expect(response.statusCode).to.equal(200));
+    cy.wait('@initResetPassword').then(({ response }) => expect(response?.statusCode).to.equal(200));
   });
 });

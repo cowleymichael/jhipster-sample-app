@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 
@@ -7,6 +7,8 @@ import { Account } from 'app/core/auth/account.model';
 import { PasswordService } from './password.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'jhi-password',
   templateUrl: './password.component.html',
 })
@@ -27,7 +29,10 @@ export class PasswordComponent implements OnInit {
     }),
   });
 
-  constructor(private passwordService: PasswordService, private accountService: AccountService) {}
+  constructor(
+    private passwordService: PasswordService,
+    private accountService: AccountService
+  ) {}
 
   ngOnInit(): void {
     this.account$ = this.accountService.identity();

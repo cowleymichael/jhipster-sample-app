@@ -13,14 +13,12 @@ import {
 describe('Label e2e test', () => {
   const labelPageUrl = '/label';
   const labelPageUrlPattern = new RegExp('/label(\\?.*)?$');
-  const username = Cypress.env('E2E_USERNAME') ?? 'user';
-  const password = Cypress.env('E2E_PASSWORD') ?? 'user';
   const labelSample = { label: 'input bypass' };
 
-  let label;
+  let label: { id: number } | undefined;
 
   beforeEach(() => {
-    cy.login(username, password);
+    cy.loginAs('user');
   });
 
   beforeEach(() => {
@@ -44,6 +42,7 @@ describe('Label e2e test', () => {
     cy.visit('/');
     cy.clickOnEntityMenuItem('label');
     cy.wait('@entitiesRequest').then(({ response }) => {
+      if (!response) throw new Error('Missing entity list response');
       if (response.body.length === 0) {
         cy.get(entityTableSelector).should('not.exist');
       } else {
@@ -68,7 +67,7 @@ describe('Label e2e test', () => {
         cy.get(entityCreateSaveButtonSelector).should('exist');
         cy.get(entityCreateCancelButtonSelector).click();
         cy.wait('@entitiesRequest').then(({ response }) => {
-          expect(response.statusCode).to.equal(200);
+          expect(response?.statusCode).to.equal(200);
         });
         cy.url().should('match', labelPageUrlPattern);
       });
@@ -76,7 +75,7 @@ describe('Label e2e test', () => {
 
     describe('with existing value', () => {
       beforeEach(() => {
-        cy.authenticatedRequest({
+        cy.authenticatedRequest<{ id: number }>({
           method: 'POST',
           url: '/api/labels',
           body: labelSample,
@@ -106,7 +105,7 @@ describe('Label e2e test', () => {
         cy.getEntityDetailsHeading('label');
         cy.get(entityDetailsBackButtonSelector).click();
         cy.wait('@entitiesRequest').then(({ response }) => {
-          expect(response.statusCode).to.equal(200);
+          expect(response?.statusCode).to.equal(200);
         });
         cy.url().should('match', labelPageUrlPattern);
       });
@@ -117,7 +116,7 @@ describe('Label e2e test', () => {
         cy.get(entityCreateSaveButtonSelector).should('exist');
         cy.get(entityCreateCancelButtonSelector).click();
         cy.wait('@entitiesRequest').then(({ response }) => {
-          expect(response.statusCode).to.equal(200);
+          expect(response?.statusCode).to.equal(200);
         });
         cy.url().should('match', labelPageUrlPattern);
       });
@@ -127,7 +126,7 @@ describe('Label e2e test', () => {
         cy.getEntityCreateUpdateHeading('Label');
         cy.get(entityCreateSaveButtonSelector).click();
         cy.wait('@entitiesRequest').then(({ response }) => {
-          expect(response.statusCode).to.equal(200);
+          expect(response?.statusCode).to.equal(200);
         });
         cy.url().should('match', labelPageUrlPattern);
       });
@@ -137,10 +136,10 @@ describe('Label e2e test', () => {
         cy.getEntityDeleteDialogHeading('label').should('exist');
         cy.get(entityConfirmDeleteButtonSelector).click();
         cy.wait('@deleteEntityRequest').then(({ response }) => {
-          expect(response.statusCode).to.equal(204);
+          expect(response?.statusCode).to.equal(204);
         });
         cy.wait('@entitiesRequest').then(({ response }) => {
-          expect(response.statusCode).to.equal(200);
+          expect(response?.statusCode).to.equal(200);
         });
         cy.url().should('match', labelPageUrlPattern);
 
@@ -157,16 +156,17 @@ describe('Label e2e test', () => {
     });
 
     it('should create an instance of Label', () => {
-      cy.get(`[data-cy="label"]`).type('Synergized').should('have.value', 'Synergized');
+      cy.get(`[data-cy="label"]`).type('Synergized');
+      cy.get(`[data-cy="label"]`).should('have.value', 'Synergized');
 
       cy.get(entityCreateSaveButtonSelector).click();
 
       cy.wait('@postEntityRequest').then(({ response }) => {
-        expect(response.statusCode).to.equal(201);
-        label = response.body;
+        expect(response?.statusCode).to.equal(201);
+        label = response?.body;
       });
       cy.wait('@entitiesRequest').then(({ response }) => {
-        expect(response.statusCode).to.equal(200);
+        expect(response?.statusCode).to.equal(200);
       });
       cy.url().should('match', labelPageUrlPattern);
     });

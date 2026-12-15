@@ -47,7 +47,7 @@ export class LabelFormService {
   }
 
   getLabel(form: LabelFormGroup): ILabel | NewLabel {
-    return form.getRawValue() as ILabel | NewLabel;
+    return form.getRawValue();
   }
 
   resetForm(form: LabelFormGroup, label: LabelFormGroupInput): void {
@@ -56,7 +56,7 @@ export class LabelFormService {
       {
         ...labelRawValue,
         id: { value: labelRawValue.id, disabled: true },
-      } as any /* cast to workaround https://github.com/angular/angular/issues/46458 */
+      } /* cast to workaround https://github.com/angular/angular/issues/46458 */
     );
   }
 
