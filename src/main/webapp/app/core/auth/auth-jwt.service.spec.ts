@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AuthServerProvider } from 'app/core/auth/auth-jwt.service';
-import { LocalStorageService, NgxWebstorageModule, SessionStorageService } from 'ngx-webstorage';
+import { LocalStorageService, provideNgxWebstorage, SessionStorageService, withLocalStorage, withSessionStorage } from 'ngx-webstorage';
 
 describe('Auth JWT', () => {
   let service: AuthServerProvider;
@@ -11,7 +11,8 @@ describe('Auth JWT', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, NgxWebstorageModule.forRoot()],
+      imports: [HttpClientTestingModule],
+      providers: [provideNgxWebstorage(withLocalStorage(), withSessionStorage())],
     });
 
     httpMock = TestBed.inject(HttpTestingController);

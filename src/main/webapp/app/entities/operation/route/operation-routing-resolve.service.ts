@@ -11,7 +11,7 @@ import { OperationService } from '../service/operation.service';
 export class OperationRoutingResolveService implements Resolve<IOperation | null> {
   constructor(protected service: OperationService, protected router: Router) {}
 
-  resolve(route: ActivatedRouteSnapshot): Observable<IOperation | null | never> {
+  resolve(route: ActivatedRouteSnapshot): Observable<IOperation | null> {
     const id = route.params['id'];
     if (id) {
       return this.service.find(id).pipe(

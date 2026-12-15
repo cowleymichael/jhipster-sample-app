@@ -57,7 +57,7 @@ export class LabelService {
   ): Type[] {
     const labels: Type[] = labelsToCheck.filter(isPresent);
     if (labels.length > 0) {
-      const labelCollectionIdentifiers = labelCollection.map(labelItem => this.getLabelIdentifier(labelItem)!);
+      const labelCollectionIdentifiers = labelCollection.map(labelItem => this.getLabelIdentifier(labelItem));
       const labelsToAdd = labels.filter(labelItem => {
         const labelIdentifier = this.getLabelIdentifier(labelItem);
         if (labelCollectionIdentifiers.includes(labelIdentifier)) {

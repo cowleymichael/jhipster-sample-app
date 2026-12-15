@@ -13,6 +13,7 @@ import { OperationDeleteDialogComponent } from '../delete/operation-delete-dialo
 import { ParseLinks } from 'app/core/util/parse-links.service';
 
 @Component({
+  standalone: false,
   selector: 'jhi-operation',
   templateUrl: './operation.component.html',
 })

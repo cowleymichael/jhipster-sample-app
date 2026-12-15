@@ -5,6 +5,7 @@ import { mergeMap } from 'rxjs/operators';
 import { ActivateService } from './activate.service';
 
 @Component({
+  standalone: false,
   selector: 'jhi-activate',
   templateUrl: './activate.component.html',
 })

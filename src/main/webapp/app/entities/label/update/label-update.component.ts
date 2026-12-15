@@ -9,6 +9,7 @@ import { ILabel } from '../label.model';
 import { LabelService } from '../service/label.service';
 
 @Component({
+  standalone: false,
   selector: 'jhi-label-update',
   templateUrl: './label-update.component.html',
 })

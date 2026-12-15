@@ -11,6 +11,7 @@ import { IUser } from 'app/entities/user/user.model';
 import { UserService } from 'app/entities/user/user.service';
 
 @Component({
+  standalone: false,
   selector: 'jhi-bank-account-update',
   templateUrl: './bank-account-update.component.html',
 })

@@ -3,6 +3,8 @@
   "compilerOptions": {
     "baseUrl": "./",
     "outDir": "../../../../target/out-tsc/cypress",
+    "sourceMap": false,
+    "inlineSourceMap": true,
     "target": "es2018",
     "types": ["cypress", "node"]
   },

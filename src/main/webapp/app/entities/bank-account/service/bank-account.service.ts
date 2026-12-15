@@ -61,9 +61,7 @@ export class BankAccountService {
   ): Type[] {
     const bankAccounts: Type[] = bankAccountsToCheck.filter(isPresent);
     if (bankAccounts.length > 0) {
-      const bankAccountCollectionIdentifiers = bankAccountCollection.map(
-        bankAccountItem => this.getBankAccountIdentifier(bankAccountItem)!
-      );
+      const bankAccountCollectionIdentifiers = bankAccountCollection.map(bankAccountItem => this.getBankAccountIdentifier(bankAccountItem));
       const bankAccountsToAdd = bankAccounts.filter(bankAccountItem => {
         const bankAccountIdentifier = this.getBankAccountIdentifier(bankAccountItem);
         if (bankAccountCollectionIdentifiers.includes(bankAccountIdentifier)) {
