@@ -61,13 +61,14 @@
     "lint": "eslint .",
     "lint:fix": "npm run lint -- --fix",
     "prepare": "husky",
-    "prettier:check": "prettier --check \"{,src/**/,webpack/,.blueprint/**/}*.{md,json,yml,html,cjs,mjs,js,ts,tsx,css,scss,java}\"",
-    "prettier:format": "prettier --write \"{,src/**/,webpack/,.blueprint/**/}*.{md,json,yml,html,cjs,mjs,js,ts,tsx,css,scss,java}\"",
+    "prettier:check": "prettier --check \"{,src/**/,webpack/,.blueprint/**/,tools/tar-streams/}*.{md,json,yml,html,cjs,mjs,js,ts,tsx,css,scss,java}\"",
+    "prettier:format": "prettier --write \"{,src/**/,webpack/,.blueprint/**/,tools/tar-streams/}*.{md,json,yml,html,cjs,mjs,js,ts,tsx,css,scss,java}\"",
     "serve": "npm run start --",
     "start": "ng serve --hmr",
     "start-tls": "npm run webapp:dev-ssl",
-    "pretest": "npm run lint",
+    "pretest": "npm run lint && npm run test:archives",
     "test": "ng test --coverage --log-heap-usage -w=2",
+    "test:archives": "node --test --test-timeout=30000 tools/tar-streams/test.cjs",
     "test:watch": "npm run test -- --watch",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json && tsc --noEmit -p src/test/javascript/cypress/tsconfig.json",
     "watch": "concurrently npm:start npm:backend:start",
@@ -106,6 +107,12 @@
     },
     "jest-runtime@30.5.2": {
       "glob": "15.0.5"
+    },
+    "node-gyp@12.4.0": {
+      "tar@^7.5.4": "$tar"
+    },
+    "pacote@21.5.3": {
+      "tar@^7.4.3": "$tar"
     },
     "test-exclude@7.0.2": {
       "glob": "15.0.5"
@@ -177,6 +184,7 @@
     "prettier-plugin-packagejson": "3.1.0",
     "rimraf": "6.1.5",
     "swagger-ui-dist": "5.36.0",
+    "tar": "file:tools/tar-streams",
     "ts-jest": "29.4.15",
     "typescript": "6.0.3",
     "typescript-eslint": "8.76.0",
