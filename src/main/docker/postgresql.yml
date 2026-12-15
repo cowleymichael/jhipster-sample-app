@@ -2,7 +2,7 @@
 version: '3.8'
 services:
   jhipstersampleapplication-postgresql:
-    image: postgres:14.5
+    image: postgres:16.16
     # volumes:
     #   - ~/volumes/jhipster/jhipsterSampleApplication/postgresql/:/var/lib/postgresql/data/
     environment:

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.jhipster.sample.security.jwt.JWTFilter;
 import io.github.jhipster.sample.security.jwt.TokenProvider;
 import io.github.jhipster.sample.web.rest.vm.LoginVM;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

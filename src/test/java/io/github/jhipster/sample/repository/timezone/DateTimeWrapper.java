@@ -1,9 +1,9 @@
 package io.github.jhipster.sample.repository.timezone;
 
+import jakarta.persistence.*;
 import java.io.Serializable;
 import java.time.*;
 import java.util.Objects;
-import javax.persistence.*;
 
 @Entity
 @Table(name = "jhi_date_time_wrapper")
@@ -13,7 +13,7 @@ public class DateTimeWrapper implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGenerator")
-    @SequenceGenerator(name = "sequenceGenerator")
+    @SequenceGenerator(name = "sequenceGenerator", sequenceName = "sequence_generator")
     private Long id;
 
     @Column(name = "instant")
@@ -32,10 +32,27 @@ public class DateTimeWrapper implements Serializable {
     private LocalTime localTime;
 
     @Column(name = "offset_time")
+    @Convert(converter = WallClockTime.class)
     private OffsetTime offsetTime;
 
     @Column(name = "local_date")
     private LocalDate localDate;
+
+    // The existing TIME column has no offset. Hibernate 5 stored the wall clock;
+    // Hibernate 7's default binding shifts it by the offset before writing.
+    @Converter
+    public static class WallClockTime implements AttributeConverter<OffsetTime, LocalTime> {
+
+        @Override
+        public LocalTime convertToDatabaseColumn(OffsetTime value) {
+            return value == null ? null : value.toLocalTime();
+        }
+
+        @Override
+        public OffsetTime convertToEntityAttribute(LocalTime value) {
+            return value == null ? null : value.atOffset(OffsetDateTime.now().getOffset());
+        }
+    }
 
     public Long getId() {
         return id;

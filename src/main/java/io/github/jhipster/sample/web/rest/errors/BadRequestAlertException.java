@@ -1,18 +1,13 @@
 package io.github.jhipster.sample.web.rest.errors;
 
 import java.net.URI;
-import java.util.HashMap;
-import java.util.Map;
-import org.zalando.problem.AbstractThrowableProblem;
-import org.zalando.problem.Status;
 
-@SuppressWarnings("java:S110") // Inheritance tree of classes should not be too deep
-public class BadRequestAlertException extends AbstractThrowableProblem {
+public class BadRequestAlertException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
+    private final URI type;
     private final String entityName;
-
     private final String errorKey;
 
     public BadRequestAlertException(String defaultMessage, String entityName, String errorKey) {
@@ -20,9 +15,14 @@ public class BadRequestAlertException extends AbstractThrowableProblem {
     }
 
     public BadRequestAlertException(URI type, String defaultMessage, String entityName, String errorKey) {
-        super(type, defaultMessage, Status.BAD_REQUEST, null, null, null, getAlertParameters(entityName, errorKey));
+        super(defaultMessage);
+        this.type = type;
         this.entityName = entityName;
         this.errorKey = errorKey;
+    }
+
+    public URI getType() {
+        return type;
     }
 
     public String getEntityName() {
@@ -31,12 +31,5 @@ public class BadRequestAlertException extends AbstractThrowableProblem {
 
     public String getErrorKey() {
         return errorKey;
-    }
-
-    private static Map<String, Object> getAlertParameters(String entityName, String errorKey) {
-        Map<String, Object> parameters = new HashMap<>();
-        parameters.put("message", "error." + errorKey);
-        parameters.put("params", entityName);
-        return parameters;
     }
 }
