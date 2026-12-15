@@ -1,7 +1,6 @@
 package io.github.jhipster.sample.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -10,14 +9,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.io.File;
+import jakarta.servlet.*;
+import jakarta.servlet.http.Cookie;
+import java.nio.file.Path;
 import java.util.*;
-import javax.servlet.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.web.embedded.undertow.UndertowServletWebServerFactory;
+import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.env.MockEnvironment;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockServletContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -52,21 +54,32 @@ class WebConfigurerTest {
     @Test
     void shouldCustomizeServletContainer() {
         env.setActiveProfiles(JHipsterConstants.SPRING_PROFILE_PRODUCTION);
-        UndertowServletWebServerFactory container = new UndertowServletWebServerFactory();
+        TomcatServletWebServerFactory container = new TomcatServletWebServerFactory();
         webConfigurer.customize(container);
-        assertThat(container.getMimeMappings().get("abs")).isEqualTo("audio/x-mpeg");
-        assertThat(container.getMimeMappings().get("html")).isEqualTo("text/html");
-        assertThat(container.getMimeMappings().get("json")).isEqualTo("application/json");
-        if (container.getDocumentRoot() != null) {
-            assertThat(container.getDocumentRoot()).isEqualTo(new File("target/classes/static/"));
+        assertThat(container.getSettings().getMimeMappings().get("abs")).isEqualTo("audio/x-mpeg");
+        assertThat(container.getSettings().getMimeMappings().get("html")).isEqualTo("text/html");
+        assertThat(container.getSettings().getMimeMappings().get("json")).isEqualTo("application/json");
+        if (container.getSettings().getDocumentRoot() != null) {
+            assertThat(container.getSettings().getDocumentRoot()).isEqualTo(Path.of("target/classes/static/").toFile());
         }
     }
 
     @Test
+    void shouldReadAndWriteQuotedAngularLanguageCookies() {
+        var resolver = new LocaleConfiguration().localeResolver();
+        var request = new MockHttpServletRequest();
+        var response = new MockHttpServletResponse();
+        request.setCookies(new Cookie("NG_TRANSLATE_LANG_KEY", "%22fr%22"));
+        assertThat(resolver.resolveLocale(request)).isEqualTo(Locale.FRENCH);
+        resolver.setLocale(request, response, Locale.ENGLISH);
+        assertThat(response.getHeader(HttpHeaders.SET_COOKIE)).startsWith("NG_TRANSLATE_LANG_KEY=%22en%22;");
+    }
+
+    @Test
     void shouldCorsFilterOnApiPath() throws Exception {
-        props.getCors().setAllowedOrigins(Collections.singletonList("other.domain.com"));
+        props.getCors().setAllowedOrigins(List.of("other.domain.com"));
         props.getCors().setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE"));
-        props.getCors().setAllowedHeaders(Collections.singletonList("*"));
+        props.getCors().setAllowedHeaders(List.of("*"));
         props.getCors().setMaxAge(1800L);
         props.getCors().setAllowCredentials(true);
 
@@ -93,9 +106,9 @@ class WebConfigurerTest {
 
     @Test
     void shouldCorsFilterOnOtherPath() throws Exception {
-        props.getCors().setAllowedOrigins(Collections.singletonList("*"));
+        props.getCors().setAllowedOrigins(List.of("*"));
         props.getCors().setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE"));
-        props.getCors().setAllowedHeaders(Collections.singletonList("*"));
+        props.getCors().setAllowedHeaders(List.of("*"));
         props.getCors().setMaxAge(1800L);
         props.getCors().setAllowCredentials(true);
 

@@ -24,7 +24,11 @@ class ClientForwardControllerTest {
     @BeforeEach
     public void setup() {
         ClientForwardController clientForwardController = new ClientForwardController();
-        this.restMockMvc = MockMvcBuilders.standaloneSetup(clientForwardController, new TestController()).build();
+        this.restMockMvc =
+            MockMvcBuilders
+                .standaloneSetup(clientForwardController, new TestController())
+                .addFilters(ClientForwardController.clientTrailingSlashFilter().getFilter())
+                .build();
     }
 
     @Test
@@ -32,6 +36,16 @@ class ClientForwardControllerTest {
         restMockMvc
             .perform(get("/test"))
             .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN_VALUE))
+            .andExpect(content().string("test"));
+    }
+
+    @Test
+    void getBackendEndpointWithTrailingSlash() throws Exception {
+        restMockMvc
+            .perform(get("/test/"))
+            .andExpect(status().isOk())
+            .andExpect(forwardedUrl(null))
             .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN_VALUE))
             .andExpect(content().string("test"));
     }
@@ -45,6 +59,21 @@ class ClientForwardControllerTest {
     @Test
     void getNestedClientEndpoint() throws Exception {
         restMockMvc.perform(get("/admin/user-management")).andExpect(status().isOk()).andExpect(forwardedUrl("/"));
+    }
+
+    @Test
+    void getOperationWithTrailingSlash() throws Exception {
+        restMockMvc.perform(get("/operation/")).andExpect(status().isOk()).andExpect(forwardedUrl("/"));
+    }
+
+    @Test
+    void getNestedOperationWithTrailingSlash() throws Exception {
+        restMockMvc.perform(get("/operation/42/view/")).andExpect(status().isOk()).andExpect(forwardedUrl("/"));
+    }
+
+    @Test
+    void getLabelWithTrailingSlash() throws Exception {
+        restMockMvc.perform(get("/label/")).andExpect(status().isOk()).andExpect(forwardedUrl("/"));
     }
 
     @Test

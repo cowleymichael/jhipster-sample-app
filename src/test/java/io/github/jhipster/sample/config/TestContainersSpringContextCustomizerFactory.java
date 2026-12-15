@@ -5,8 +5,6 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
-import org.springframework.beans.factory.support.DefaultListableBeanFactory;
-import org.springframework.beans.factory.support.DefaultSingletonBeanRegistry;
 import org.springframework.boot.test.util.TestPropertyValues;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.test.context.ContextConfigurationAttributes;
@@ -34,6 +32,11 @@ public class TestContainersSpringContextCustomizerFactory implements ContextCust
                         .asList(context.getEnvironment().getActiveProfiles())
                         .contains("test" + JHipsterConstants.SPRING_PROFILE_PRODUCTION)
                 ) {
+                    Integer port = context.getEnvironment().getProperty("test.postgres.port", Integer.class);
+                    if (port != null) {
+                        testValues.and("spring.datasource.url=jdbc:postgresql://127.0.0.1:" + port + "/jhipster_test").applyTo(context);
+                        return;
+                    }
                     if (null == prodTestContainer) {
                         try {
                             Class<? extends SqlTestContainer> containerClass = (Class<? extends SqlTestContainer>) Class.forName(

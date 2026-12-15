@@ -1,6 +1,5 @@
 package io.github.jhipster.sample.config.timezone;
 
-import static java.lang.String.format;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.jhipster.sample.IntegrationTest;
@@ -137,6 +136,14 @@ class HibernateTimeZoneIT {
 
     @Test
     @Transactional
+    void readExistingOffsetTimeAsLocalWallClock() {
+        jdbcTemplate.update("INSERT INTO jhi_date_time_wrapper (id, offset_time) VALUES (?, ?)", -1L, LocalTime.of(6, 17, 45));
+        OffsetTime restored = dateTimeWrapperRepository.findById(-1L).orElseThrow().getOffsetTime();
+        assertThat(restored).isEqualTo(OffsetTime.of(6, 17, 45, 0, OffsetDateTime.now().getOffset()));
+    }
+
+    @Test
+    @Transactional
     void storeLocalDateWithZoneIdConfigShouldBeStoredWithoutTransformation() {
         dateTimeWrapperRepository.saveAndFlush(dateTimeWrapper);
 
@@ -148,7 +155,7 @@ class HibernateTimeZoneIT {
     }
 
     private String generateSqlRequest(String fieldName, long id) {
-        return format("SELECT %s FROM jhi_date_time_wrapper where id=%d", fieldName, id);
+        return "SELECT %s FROM jhi_date_time_wrapper where id=%d".formatted(fieldName, id);
     }
 
     private void assertThatDateStoredValueIsEqualToInsertDateValueOnGMTTimeZone(SqlRowSet sqlRowSet, String expectedValue) {

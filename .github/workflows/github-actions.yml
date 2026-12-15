@@ -19,8 +19,8 @@ jobs:
                   node-version: ${{ env.NODE_VERSION }}
             - uses: actions/setup-java@v5
               with:
-                  distribution: 'adopt'
-                  java-version: '11.x'
+                  distribution: 'temurin'
+                  java-version: '21.x'
             - name: Set npm version
               run: npm install --global npm@8.19.1
             - name: Install node.js packages
