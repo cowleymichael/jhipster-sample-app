@@ -1,7 +1,7 @@
 package io.github.jhipster.sample.config;
 
 import static org.springframework.security.config.Customizer.withDefaults;
-import static org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher;
+import static org.springframework.security.web.util.matcher.RegexRequestMatcher.regexMatcher;
 
 import io.github.jhipster.sample.security.*;
 import io.github.jhipster.sample.security.jwt.*;
@@ -68,16 +68,15 @@ public class SecurityConfiguration {
                 .frameOptions(frame -> frame.sameOrigin()))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(antMatcher(HttpMethod.OPTIONS, "/**")).permitAll()
-                .requestMatchers(antMatcher("/app/**/*.{js,html}"), antMatcher("/i18n/**"), antMatcher("/content/**"),
-                    antMatcher("/swagger-ui/**"), antMatcher("/test/**"), antMatcher("/h2-console/**")).permitAll()
-                .requestMatchers(antMatcher("/api/authenticate"), antMatcher("/api/register"), antMatcher("/api/activate"),
-                    antMatcher("/api/account/reset-password/init"), antMatcher("/api/account/reset-password/finish")).permitAll()
-                .requestMatchers(antMatcher("/api/admin/**")).hasAuthority(AuthoritiesConstants.ADMIN)
-                .requestMatchers(antMatcher("/api/**")).authenticated()
-                .requestMatchers(antMatcher("/management/health"), antMatcher("/management/health/**"), antMatcher("/management/info"),
-                    antMatcher("/management/prometheus")).permitAll()
-                .requestMatchers(antMatcher("/management/**")).hasAuthority(AuthoritiesConstants.ADMIN)
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers(regexMatcher("/app/[^?]*\\.(?:js|html)(?:\\?.*)?")).permitAll()
+                .requestMatchers("/i18n/**", "/content/**", "/swagger-ui/**", "/test/**", "/h2-console/**").permitAll()
+                .requestMatchers("/api/authenticate", "/api/register", "/api/activate",
+                    "/api/account/reset-password/init", "/api/account/reset-password/finish").permitAll()
+                .requestMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.ADMIN)
+                .requestMatchers("/api/**").authenticated()
+                .requestMatchers("/management/health", "/management/health/**", "/management/info", "/management/prometheus").permitAll()
+                .requestMatchers("/management/**").hasAuthority(AuthoritiesConstants.ADMIN)
                 .anyRequest().permitAll())
             .httpBasic(withDefaults())
             .with(new JWTConfigurer(tokenProvider), withDefaults());

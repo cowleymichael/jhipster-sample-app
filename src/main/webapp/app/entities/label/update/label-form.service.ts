@@ -47,17 +47,15 @@ export class LabelFormService {
   }
 
   getLabel(form: LabelFormGroup): ILabel | NewLabel {
-    return form.getRawValue() as ILabel | NewLabel;
+    return form.getRawValue();
   }
 
   resetForm(form: LabelFormGroup, label: LabelFormGroupInput): void {
     const labelRawValue = { ...this.getFormDefaults(), ...label };
-    form.reset(
-      {
-        ...labelRawValue,
-        id: { value: labelRawValue.id, disabled: true },
-      } as any /* cast to workaround https://github.com/angular/angular/issues/46458 */
-    );
+    form.reset({
+      ...labelRawValue,
+      id: { value: labelRawValue.id, disabled: true },
+    });
   }
 
   private getFormDefaults(): LabelFormDefaults {

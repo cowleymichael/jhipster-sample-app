@@ -113,15 +113,23 @@ Cypress.Commands.add('login', (username: string, password: string) => {
   );
 });
 
+Cypress.Commands.add('lighthouse', (thresholds = { performance: 100, accessibility: 100, 'best-practices': 100, seo: 100 }, opts, config) =>
+  cy.url().then(url => cy.task('lighthouse', { url, thresholds, opts, config }))
+);
+
+Cypress.Commands.add('pa11y', opts => cy.url().then(url => cy.task('pa11y', { url, opts })));
+
 declare global {
   namespace Cypress {
     interface Chainable {
       authenticatedRequest(data): Cypress.Chainable;
       login(username: string, password: string): Cypress.Chainable;
+      lighthouse(
+        thresholds?: Record<string, number>,
+        opts?: Record<string, unknown>,
+        config?: Record<string, unknown>
+      ): Cypress.Chainable<unknown>;
+      pa11y(opts?: Record<string, unknown>): Cypress.Chainable<unknown>;
     }
   }
 }
-
-import 'cypress-audit/commands';
-// Convert this to a module instead of script (allows import/export)
-export {};
