@@ -1,0 +1,7 @@
+{
+  "builders": {
+    "build": { "implementation": "./build.js", "schema": "./webapp.schema.json", "description": "Package the Angular application." },
+    "serve": { "implementation": "./build.js", "schema": "./webapp.schema.json", "description": "Serve Angular and the backend proxy." },
+    "jest": { "implementation": "./jest.js", "schema": "./jest.schema.json", "description": "Run the client unit tests." }
+  }
+}

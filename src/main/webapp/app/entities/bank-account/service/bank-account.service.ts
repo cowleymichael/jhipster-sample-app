@@ -16,7 +16,10 @@ export type EntityArrayResponseType = HttpResponse<IBankAccount[]>;
 export class BankAccountService {
   protected resourceUrl = this.applicationConfigService.getEndpointFor('api/bank-accounts');
 
-  constructor(protected http: HttpClient, protected applicationConfigService: ApplicationConfigService) {}
+  constructor(
+    protected http: HttpClient,
+    protected applicationConfigService: ApplicationConfigService
+  ) {}
 
   create(bankAccount: NewBankAccount): Observable<EntityResponseType> {
     return this.http.post<IBankAccount>(this.resourceUrl, bankAccount, { observe: 'response' });
@@ -61,9 +64,7 @@ export class BankAccountService {
   ): Type[] {
     const bankAccounts: Type[] = bankAccountsToCheck.filter(isPresent);
     if (bankAccounts.length > 0) {
-      const bankAccountCollectionIdentifiers = bankAccountCollection.map(
-        bankAccountItem => this.getBankAccountIdentifier(bankAccountItem)!
-      );
+      const bankAccountCollectionIdentifiers = bankAccountCollection.map(bankAccountItem => this.getBankAccountIdentifier(bankAccountItem));
       const bankAccountsToAdd = bankAccounts.filter(bankAccountItem => {
         const bankAccountIdentifier = this.getBankAccountIdentifier(bankAccountItem);
         if (bankAccountCollectionIdentifiers.includes(bankAccountIdentifier)) {

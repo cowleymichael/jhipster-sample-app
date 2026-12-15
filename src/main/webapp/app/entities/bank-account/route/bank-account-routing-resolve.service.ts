@@ -9,9 +9,12 @@ import { BankAccountService } from '../service/bank-account.service';
 
 @Injectable({ providedIn: 'root' })
 export class BankAccountRoutingResolveService implements Resolve<IBankAccount | null> {
-  constructor(protected service: BankAccountService, protected router: Router) {}
+  constructor(
+    protected service: BankAccountService,
+    protected router: Router
+  ) {}
 
-  resolve(route: ActivatedRouteSnapshot): Observable<IBankAccount | null | never> {
+  resolve(route: ActivatedRouteSnapshot): Observable<IBankAccount | null> {
     const id = route.params['id'];
     if (id) {
       return this.service.find(id).pipe(

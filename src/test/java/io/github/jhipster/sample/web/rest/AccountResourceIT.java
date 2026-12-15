@@ -345,7 +345,7 @@ class AccountResourceIT {
         assertThat(testUser4.orElseThrow().getEmail()).isEqualTo("test-register-duplicate-email@example.com");
 
         testUser4.orElseThrow().setActivated(true);
-        userService.updateUser((new AdminUserDTO(testUser4.orElseThrow())));
+        userService.updateUser(new AdminUserDTO(testUser4.orElseThrow()));
 
         // Register 4th (already activated) user
         restAccountMockMvc

@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "watch": { "type": "boolean" },
+    "verbose": { "type": "boolean" },
+    "progress": { "type": "boolean" },
+    "port": { "type": "integer" },
+    "host": { "type": "string" },
+    "ssl": { "type": "boolean" },
+    "sslKey": { "type": "string" },
+    "sslCert": { "type": "string" },
+    "proxyConfig": { "type": "string" },
+    "open": { "type": "boolean", "alias": "o" },
+    "hmr": { "type": "boolean" },
+    "liveReload": { "type": "boolean" },
+    "poll": { "type": "integer" },
+    "sourceMap": { "type": "boolean" },
+    "optimization": { "type": "boolean" },
+    "baseHref": { "type": "string" },
+    "deployUrl": { "type": "string" },
+    "outputPath": { "type": "string" },
+    "statsJson": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

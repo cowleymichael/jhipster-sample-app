@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/no-namespace */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-// eslint-disable-next-line spaced-comment
 /// <reference types="cypress" />
 
 // ***********************************************
@@ -78,31 +75,52 @@ export const classInvalid = 'ng-invalid';
 
 export const classValid = 'ng-valid';
 
+interface TestAccount {
+  username: string;
+  password: string;
+}
+
+Cypress.Commands.add('testAccount', (role: 'admin' | 'user') =>
+  cy
+    .env<{ E2E_USERNAME?: string; E2E_PASSWORD?: string }>(['E2E_USERNAME', 'E2E_PASSWORD'], { log: false })
+    .then(({ E2E_USERNAME, E2E_PASSWORD }) => ({ username: E2E_USERNAME ?? role, password: E2E_PASSWORD ?? role }))
+);
+
+Cypress.Commands.add('loginAs', (role: 'admin' | 'user') =>
+  cy.testAccount(role).then(({ username, password }) => cy.login(username, password))
+);
+
 Cypress.Commands.add('authenticatedRequest', data => {
-  const bearerToken = JSON.parse(sessionStorage.getItem(Cypress.env('jwtStorageName')));
-  return cy.request({
-    ...data,
-    auth: {
-      bearer: bearerToken,
-    },
+  const origin = new URL(Cypress.config('baseUrl')!).origin;
+  return cy.getAllSessionStorage({ log: false }).then(storage => {
+    const token = storage[origin]?.[Cypress.expose('jwtStorageName')];
+    if (typeof token !== 'string') {
+      throw new Error('The application session has no login token.');
+    }
+    return cy.request({ ...data, auth: { bearer: JSON.parse(token) }, log: false });
   });
 });
 
 Cypress.Commands.add('login', (username: string, password: string) => {
   cy.session(
-    [username, password],
+    username,
     () => {
       cy.request({
         method: 'GET',
         url: '/api/account',
         failOnStatusCode: false,
       });
-      cy.authenticatedRequest({
+      cy.request({
         method: 'POST',
         body: { username, password },
-        url: Cypress.env('authenticationUrl'),
-      }).then(({ body: { id_token } }) => {
-        sessionStorage.setItem(Cypress.env('jwtStorageName'), JSON.stringify(id_token));
+        url: Cypress.expose('authenticationUrl'),
+        log: false,
+      }).then(({ body }) => {
+        cy.visit('/', {
+          onBeforeLoad(win) {
+            win.sessionStorage.setItem(Cypress.expose('jwtStorageName'), JSON.stringify(body.id_token));
+          },
+        });
       });
     },
     {
@@ -113,15 +131,21 @@ Cypress.Commands.add('login', (username: string, password: string) => {
   );
 });
 
+Cypress.Commands.add('lighthouse', (thresholds, config = {}) =>
+  cy.url().then(url => cy.task('lighthouse', { url, thresholds, config }, { timeout: 120000 }))
+);
+
+Cypress.Commands.add('pa11y', (options = {}) => cy.url().then(url => cy.task('pa11y', { url, options }, { timeout: 120000 })));
+
 declare global {
   namespace Cypress {
     interface Chainable {
-      authenticatedRequest(data): Cypress.Chainable;
+      testAccount(role: 'admin' | 'user'): Cypress.Chainable<TestAccount>;
+      loginAs(role: 'admin' | 'user'): Cypress.Chainable;
+      authenticatedRequest<T = unknown>(data: Partial<Cypress.RequestOptions>): Cypress.Chainable<Cypress.Response<T>>;
       login(username: string, password: string): Cypress.Chainable;
+      lighthouse(thresholds: Record<string, number>, config?: Record<string, unknown>): Cypress.Chainable;
+      pa11y(options?: Record<string, unknown>): Cypress.Chainable;
     }
   }
 }
-
-import 'cypress-audit/commands';
-// Convert this to a module instead of script (allows import/export)
-export {};

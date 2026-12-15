@@ -28,9 +28,9 @@ public class TestContainersSpringContextCustomizerFactory implements ContextCust
                 log.debug("detected the EmbeddedSQL annotation on class {}", testClass.getName());
                 log.info("Warming up the sql database");
                 if (
-                    Arrays
-                        .asList(context.getEnvironment().getActiveProfiles())
-                        .contains("test" + JHipsterConstants.SPRING_PROFILE_PRODUCTION)
+                    Arrays.asList(context.getEnvironment().getActiveProfiles()).contains(
+                        "test" + JHipsterConstants.SPRING_PROFILE_PRODUCTION
+                    )
                 ) {
                     Integer port = context.getEnvironment().getProperty("test.postgres.port", Integer.class);
                     if (port != null) {

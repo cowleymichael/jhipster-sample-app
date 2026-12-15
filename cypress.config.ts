@@ -1,4 +1,5 @@
 import { defineConfig } from 'cypress';
+import setupNodeEvents from './src/test/javascript/cypress/plugins';
 
 export const defaultConfig = {
   video: false,
@@ -10,20 +11,15 @@ export const defaultConfig = {
   viewportWidth: 1200,
   viewportHeight: 720,
   retries: 2,
-  env: {
+  expose: {
     authenticationUrl: '/api/authenticate',
     jwtStorageName: 'jhi-authenticationToken',
   },
   e2e: {
-    // We've imported your old cypress plugins here.
-    // You may want to clean this up later by importing these.
-    async setupNodeEvents(on, config) {
-      return (await import('./src/test/javascript/cypress/plugins/index')).default(on, config);
-    },
+    setupNodeEvents,
     baseUrl: 'http://localhost:8080/',
     specPattern: 'src/test/javascript/cypress/e2e/**/*.cy.ts',
     supportFile: 'src/test/javascript/cypress/support/index.ts',
-    experimentalSessionAndOrigin: true,
   },
 };
 

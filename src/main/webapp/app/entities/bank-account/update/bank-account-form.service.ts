@@ -51,7 +51,7 @@ export class BankAccountFormService {
   }
 
   getBankAccount(form: BankAccountFormGroup): IBankAccount | NewBankAccount {
-    return form.getRawValue() as IBankAccount | NewBankAccount;
+    return form.getRawValue();
   }
 
   resetForm(form: BankAccountFormGroup, bankAccount: BankAccountFormGroupInput): void {
@@ -60,7 +60,7 @@ export class BankAccountFormService {
       {
         ...bankAccountRawValue,
         id: { value: bankAccountRawValue.id, disabled: true },
-      } as any /* cast to workaround https://github.com/angular/angular/issues/46458 */
+      } /* cast to workaround https://github.com/angular/angular/issues/46458 */
     );
   }
 

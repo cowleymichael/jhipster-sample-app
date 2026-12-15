@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
-    "baseUrl": "src/main/webapp/",
+    "paths": { "app/*": ["./src/main/webapp/app/*"] },
+    "rootDir": ".",
     "outDir": "./target/classes/static/",
     "forceConsistentCasingInFileNames": true,
     "strict": true,
@@ -9,15 +10,15 @@
     "noFallthroughCasesInSwitch": true,
     "sourceMap": true,
     "declaration": false,
-    "downlevelIteration": true,
     "experimentalDecorators": true,
-    "moduleResolution": "node",
+    "useDefineForClassFields": false,
+    "moduleResolution": "bundler",
     "importHelpers": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
-    "target": "es2020",
-    "module": "es2020",
-    "lib": ["es2018", "dom"]
+    "target": "es2022",
+    "module": "preserve",
+    "lib": ["es2023", "dom", "dom.iterable"]
   },
   "angularCompilerOptions": {
     "strictInjectionParameters": true,

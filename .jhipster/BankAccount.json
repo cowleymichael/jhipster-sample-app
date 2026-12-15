@@ -23,14 +23,17 @@
       "otherEntityName": "user",
       "relationshipId": 1,
       "relationshipName": "user",
-      "relationshipType": "many-to-one"
+      "relationshipType": "many-to-one",
+      "relationshipSide": "left",
+      "relationshipWithBuiltInEntity": true
     },
     {
       "otherEntityName": "operation",
       "otherEntityRelationshipName": "bankAccount",
       "relationshipId": 2,
       "relationshipName": "operation",
-      "relationshipType": "one-to-many"
+      "relationshipType": "one-to-many",
+      "relationshipSide": "right"
     }
   ]
 }

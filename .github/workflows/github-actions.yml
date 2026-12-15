@@ -7,7 +7,7 @@ jobs:
         if: "!contains(github.event.head_commit.message, '[ci skip]') && !contains(github.event.head_commit.message, '[skip ci]') && !contains(github.event.pull_request.title, '[skip ci]') && !contains(github.event.pull_request.title, '[ci skip]')"
         timeout-minutes: 40
         env:
-            NODE_VERSION: 16.17.0
+            NODE_VERSION: 22.23.3
             SPRING_OUTPUT_ANSI_ENABLED: DETECT
             SPRING_JPA_SHOW_SQL: false
             JHI_DISABLE_WEBPACK_LOGS: true
@@ -22,7 +22,7 @@ jobs:
                   distribution: 'temurin'
                   java-version: '21.x'
             - name: Set npm version
-              run: npm install --global npm@8.19.1
+              run: npm install --global npm@11.20.0
             - name: Install node.js packages
               run: npm install
             - name: Run backend test

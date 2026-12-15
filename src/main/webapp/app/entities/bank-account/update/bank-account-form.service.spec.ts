@@ -43,7 +43,6 @@ describe('BankAccount Form Service', () => {
 
     describe('getBankAccount', () => {
       it('should return NewBankAccount for default BankAccount initial value', () => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const formGroup = service.createBankAccountFormGroup(sampleWithNewData);
 
         const bankAccount = service.getBankAccount(formGroup) as any;

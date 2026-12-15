@@ -1,13 +1,8 @@
 import { firstNameSettingsSelector, lastNameSettingsSelector, submitSettingsSelector, emailSettingsSelector } from '../../support/commands';
 
 describe('/account/settings', () => {
-  const adminUsername = Cypress.env('E2E_USERNAME') ?? 'admin';
-  const adminPassword = Cypress.env('E2E_PASSWORD') ?? 'admin';
-  const username = Cypress.env('E2E_USERNAME') ?? 'user';
-  const password = Cypress.env('E2E_PASSWORD') ?? 'user';
-
   beforeEach(() => {
-    cy.login(username, password);
+    cy.loginAs('user');
     cy.visit('/account/settings');
   });
 
@@ -22,32 +17,38 @@ describe('/account/settings', () => {
   });
 
   it("should be able to change 'user' firstname settings", () => {
-    cy.get(firstNameSettingsSelector).clear().type('jhipster');
+    cy.get(firstNameSettingsSelector).clear();
+    cy.get(firstNameSettingsSelector).type('jhipster');
     // need to modify email because default email does not match regex in vue
-    cy.get(emailSettingsSelector).clear().type('user@localhost.fr');
+    cy.get(emailSettingsSelector).clear();
+    cy.get(emailSettingsSelector).type('user@localhost.fr');
     cy.get(submitSettingsSelector).click();
-    cy.wait('@settingsSave').then(({ response }) => expect(response.statusCode).to.equal(200));
+    cy.wait('@settingsSave').then(({ response }) => expect(response?.statusCode).to.equal(200));
   });
 
   it("should be able to change 'user' lastname settings", () => {
-    cy.get(lastNameSettingsSelector).clear().type('retspihj');
+    cy.get(lastNameSettingsSelector).clear();
+    cy.get(lastNameSettingsSelector).type('retspihj');
     // need to modify email because default email does not match regex in vue
-    cy.get(emailSettingsSelector).clear().type('user@localhost.fr');
+    cy.get(emailSettingsSelector).clear();
+    cy.get(emailSettingsSelector).type('user@localhost.fr');
     cy.get(submitSettingsSelector).click();
-    cy.wait('@settingsSave').then(({ response }) => expect(response.statusCode).to.equal(200));
+    cy.wait('@settingsSave').then(({ response }) => expect(response?.statusCode).to.equal(200));
   });
 
   it("should be able to change 'user' email settings", () => {
-    cy.get(emailSettingsSelector).clear().type('user@localhost.fr');
+    cy.get(emailSettingsSelector).clear();
+    cy.get(emailSettingsSelector).type('user@localhost.fr');
     cy.get(submitSettingsSelector).click();
-    cy.wait('@settingsSave').then(({ response }) => expect(response.statusCode).to.equal(200));
+    cy.wait('@settingsSave').then(({ response }) => expect(response?.statusCode).to.equal(200));
   });
 
   describe('if there is another user with an email', () => {
     before(() => {
-      cy.login(adminUsername, adminPassword);
+      cy.loginAs('admin');
       cy.visit('/account/settings');
-      cy.get(emailSettingsSelector).clear().type('admin@localhost.fr');
+      cy.get(emailSettingsSelector).clear();
+      cy.get(emailSettingsSelector).type('admin@localhost.fr');
       cy.intercept({
         method: 'POST',
         url: '/api/account',
@@ -58,9 +59,10 @@ describe('/account/settings', () => {
     });
 
     it("should not be able to change 'user' email to same value", () => {
-      cy.get(emailSettingsSelector).clear().type('admin@localhost.fr');
+      cy.get(emailSettingsSelector).clear();
+      cy.get(emailSettingsSelector).type('admin@localhost.fr');
       cy.get(submitSettingsSelector).click();
-      cy.wait('@settingsSave').then(({ response }) => expect(response.statusCode).to.equal(400));
+      cy.wait('@settingsSave').then(({ response }) => expect(response?.statusCode).to.equal(400));
     });
   });
 });

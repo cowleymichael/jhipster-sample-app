@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -9,6 +9,8 @@ import { LANGUAGES } from 'app/config/language.constants';
 const initialAccount: Account = {} as Account;
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'jhi-settings',
   templateUrl: './settings.component.html',
 })
@@ -37,7 +39,10 @@ export class SettingsComponent implements OnInit {
     login: new FormControl(initialAccount.login, { nonNullable: true }),
   });
 
-  constructor(private accountService: AccountService, private translateService: TranslateService) {}
+  constructor(
+    private accountService: AccountService,
+    private translateService: TranslateService
+  ) {}
 
   ngOnInit(): void {
     this.accountService.identity().subscribe(account => {
@@ -56,7 +61,7 @@ export class SettingsComponent implements OnInit {
 
       this.accountService.authenticate(account);
 
-      if (account.langKey !== this.translateService.currentLang) {
+      if (account.langKey !== this.translateService.getCurrentLang()) {
         this.translateService.use(account.langKey);
       }
     });

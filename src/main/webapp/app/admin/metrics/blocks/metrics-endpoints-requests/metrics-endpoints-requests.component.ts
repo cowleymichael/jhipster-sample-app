@@ -1,8 +1,10 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
 import { Services } from 'app/admin/metrics/metrics.model';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'jhi-metrics-endpoints-requests',
   templateUrl: './metrics-endpoints-requests.component.html',
 })

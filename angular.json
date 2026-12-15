@@ -7,7 +7,21 @@
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
-          "style": "scss"
+          "style": "scss",
+          "type": "component",
+          "changeDetection": "Eager",
+          "standalone": false
+        },
+        "@schematics/angular:directive": {
+          "type": "directive",
+          "standalone": false
+        },
+        "@schematics/angular:pipe": {
+          "typeSeparator": ".",
+          "standalone": false
+        },
+        "@schematics/angular:service": {
+          "type": "service"
         },
         "@schematics/angular:application": {
           "strict": true
@@ -18,25 +32,77 @@
       "prefix": "jhi",
       "architect": {
         "build": {
-          "builder": "@angular-builders/custom-webpack:browser",
+          "builder": "@jhi/builders:build",
+          "configurations": {
+            "production": {},
+            "development": {}
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@jhi/builders:serve",
+          "configurations": {
+            "production": {},
+            "development": {}
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@jhi/builders:jest",
           "options": {
-            "customWebpackConfig": {
-              "path": "./webpack/webpack.custom.js"
+            "configPath": "jest.conf.js"
+          }
+        },
+        "browser": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": {
+              "base": "target/classes/static",
+              "browser": ""
             },
-            "outputPath": "target/classes/static/",
             "index": "src/main/webapp/index.html",
-            "main": "src/main/webapp/main.ts",
-            "polyfills": "src/main/webapp/polyfills.ts",
+            "polyfills": ["src/main/webapp/polyfills.ts"],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               "src/main/webapp/content",
               "src/main/webapp/favicon.ico",
               "src/main/webapp/manifest.webapp",
-              "src/main/webapp/robots.txt"
+              "src/main/webapp/robots.txt",
+              {
+                "glob": "*.json",
+                "input": "target/webapp/i18n",
+                "output": "i18n"
+              },
+              {
+                "glob": "*.{js,css,html,png}",
+                "input": "node_modules/swagger-ui-dist",
+                "output": "swagger-ui",
+                "ignore": ["index.html"]
+              },
+              {
+                "glob": "axios.min.js",
+                "input": "node_modules/axios/dist",
+                "output": "swagger-ui"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/main/webapp/swagger-ui",
+                "output": "swagger-ui"
+              }
             ],
-            "styles": ["src/main/webapp/content/scss/vendor.scss", "src/main/webapp/content/scss/global.scss"],
-            "scripts": []
+            "styles": [
+              "src/main/webapp/content/css/loading.css",
+              "src/main/webapp/content/scss/vendor.scss",
+              "src/main/webapp/content/scss/global.scss"
+            ],
+            "scripts": [
+              {
+                "input": "target/webapp/environment.js",
+                "bundleName": "environment"
+              }
+            ],
+            "browser": "src/main/webapp/main.ts"
           },
           "configurations": {
             "production": {
@@ -45,10 +111,7 @@
               "sourceMap": false,
               "namedChunks": false,
               "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
-              "serviceWorker": true,
-              "ngswConfigPath": "ngsw-config.json",
+              "serviceWorker": "ngsw-config.json",
               "budgets": [
                 {
                   "type": "initial",
@@ -60,12 +123,11 @@
                   "maximumWarning": "2kb",
                   "maximumError": "4kb"
                 }
-              ]
+              ],
+              "statsJson": true
             },
             "development": {
-              "buildOptimizer": false,
               "optimization": false,
-              "vendorChunk": true,
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true
@@ -73,27 +135,20 @@
           },
           "defaultConfiguration": "production"
         },
-        "serve": {
-          "builder": "@angular-builders/custom-webpack:dev-server",
+        "dev-server": {
+          "builder": "@angular/build:dev-server",
           "options": {
-            "browserTarget": "jhipster-sample-application:build:development",
             "port": 4200
           },
           "configurations": {
             "production": {
-              "browserTarget": "jhipster-sample-application:build:production"
+              "buildTarget": "jhipster-sample-application:browser:production"
             },
             "development": {
-              "browserTarget": "jhipster-sample-application:build:development"
+              "buildTarget": "jhipster-sample-application:browser:development"
             }
           },
           "defaultConfiguration": "development"
-        },
-        "test": {
-          "builder": "@angular-builders/jest:run",
-          "options": {
-            "configPath": "jest.conf.js"
-          }
         }
       }
     }

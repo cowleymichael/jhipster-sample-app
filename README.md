@@ -2,6 +2,10 @@
 
 This application was generated using JHipster 7.9.3, you can find documentation and help at [https://www.jhipster.tech/documentation-archive/v7.9.3](https://www.jhipster.tech/documentation-archive/v7.9.3).
 
+The local generator is now JHipster 9.5.0. Use `npm exec --no -- jhipster export-jdl sample.jdl` to export the model.
+To check the model, copy the JDL into a separate empty directory and use the installed `jhipster jdl sample.jdl --json-only --skip-install --skip-git`.
+Review the generated files there before replacing any source. A full regeneration with newer templates is not an in-place upgrade.
+
 ## Project Structure
 
 Node is required for generation and recommended for development. `package.json` is always generated for a better development experience with prettier, commit hooks, scripts and so on.
@@ -27,14 +31,38 @@ Before you can build this project, you must install and configure the following 
 1. [Node.js][]: We use Node to run a development web server and build the project.
    Depending on your system, you can install Node either from source or as a pre-packaged bundle.
 
-After installing Node, you should be able to run the following command to install development tools.
-You will only need to run this command when dependencies change in [package.json](package.json).
+### Install or upgrade the web tools
 
-```
-npm install
+Update Angular, the generator, the lockfile and the Maven and CI runtime pins together. With the updated [pom.xml](pom.xml) and
+[JDK 21](JAVA-RUNTIME.md), refresh the project-local tools **before installing dependencies or committing**. Do this even if
+your system Node is current: the pre-commit hook uses `npmw`, which reuses an existing `target/node` without checking its version.
+An old Node 16 installation cannot run the new lint-staged.
+
+From the project root on Linux or macOS:
+
+```sh
+./mvnw -Pwebapp frontend:install-node-and-npm@install-node-and-npm
+./target/node/node --version
+./npmw --version
 ```
 
-We use npm scripts and [Angular CLI][] with [Webpack][] as our build system.
+On Windows:
+
+```powershell
+.\mvnw.cmd -Pwebapp frontend:install-node-and-npm@install-node-and-npm
+.\target\node\node.exe --version
+.\npmw.cmd --version
+```
+
+Confirm Node `v22.23.3` and npm `11.20.0` before continuing. Run `./npmw ci` (Windows: `.\npmw.cmd ci`) to install the checked-in lock.
+Repeat the refresh when the Maven runtime pins change and the clean install when dependencies change.
+Cypress and Puppeteer download their browser binaries during the first install.
+Husky registers the pre-commit hook in a Git checkout. It runs lint-staged through `./npmw` and formats matched files with Prettier.
+
+The [Angular CLI][] uses the application and development server builders through the project targets in `webpack/`.
+The directory name is retained for Maven's frontend checksum. The targets assemble translations, inject the build version,
+copy Swagger UI assets and keep the production bundle under `target/classes/static/`. The bundle report is `target/classes/stats.html`.
+The dev server runs at `http://localhost:4200`, with [BrowserSync][] at `http://127.0.0.1:9000` and API calls proxied to Spring Boot on port 8080.
 
 Run the following commands in two separate terminals to create a blissful development experience where your browser
 auto-refreshes when files change on your hard drive.
@@ -74,7 +102,7 @@ To benefit from TypeScript type definitions from [DefinitelyTyped][] repository 
 npm install --save-dev --save-exact @types/leaflet
 ```
 
-Then you would import the JS and CSS files specified in library's installation instructions so that [Webpack][] knows about them:
+Then import the JS and CSS files specified in the library's installation instructions:
 Edit [src/main/webapp/app/app.module.ts](src/main/webapp/app/app.module.ts) file:
 
 ```
@@ -84,7 +112,7 @@ import 'leaflet/dist/leaflet.js';
 Edit [src/main/webapp/content/scss/vendor.scss](src/main/webapp/content/scss/vendor.scss) file:
 
 ```
-@import '~leaflet/dist/leaflet.css';
+@import 'leaflet/dist/leaflet.css';
 ```
 
 Note: There are still a few other things remaining to do for Leaflet that we won't detail here.
@@ -114,7 +142,7 @@ update src/main/webapp/app/app.module.ts
 JHipster Control Center can help you manage and control your application(s). You can start a local control center server (accessible on http://localhost:7419) with:
 
 ```
-docker-compose -f src/main/docker/jhipster-control-center.yml up
+docker compose -f src/main/docker/jhipster-control-center.yml up
 ```
 
 ## Building for production
@@ -156,18 +184,30 @@ To launch your application's tests, run:
 
 ### Client tests
 
-Unit tests are run by [Jest][]. They're located in [src/test/javascript/](src/test/javascript/) and can be run with:
+Unit tests are run by [Jest][]. They're located in [src/main/webapp/app/](src/main/webapp/app/). Typecheck the application,
+unit tests and Cypress suite, then run ESLint and Jest with coverage:
 
 ```
+npm run typecheck
 npm test
 ```
 
 UI end-to-end tests are powered by [Cypress][]. They're located in [src/test/javascript/cypress](src/test/javascript/cypress)
 and can be run by starting Spring Boot in one terminal (`./mvnw spring-boot:run`) and running the tests (`npm run e2e`) in a second one.
 
+For a public page check using just `npm start`, Chrome and a display (Xvfb on headless Linux), run:
+
+```
+npm run e2e:cypress -- --config baseUrl=http://127.0.0.1:9000 --spec src/test/javascript/cypress/e2e/webapp.cy.ts
+```
+
+The full suite requires a disposable backend. A standalone dev server cannot serve account or management data.
+Jest writes coverage, JUnit and Sonar reports to `target/test-results/`.
+
 #### Lighthouse audits
 
-You can execute automated [lighthouse audits][https://developers.google.com/web/tools/lighthouse/] with [cypress audits][https://github.com/mfrachet/cypress-audit] by running `npm run e2e:cypress:audits`.
+You can run the [Lighthouse](https://developer.chrome.com/docs/lighthouse/) checks with `npm run e2e:cypress:audits`.
+The Cypress tasks use Lighthouse and Pa11y directly. Lighthouse no longer scores PWA; a nonzero PWA threshold fails explicitly.
 You should only run the audits when your application is packaged with the production profile.
 The lighthouse report is created in `target/cypress/lhreport.html`
 
@@ -184,7 +224,7 @@ For more information, refer to the [Running tests page][].
 Sonar is used to analyse code quality. You can start a local Sonar server (accessible on http://localhost:9001) with:
 
 ```
-docker-compose -f src/main/docker/sonar.yml up -d
+docker compose -f src/main/docker/sonar.yml up -d
 ```
 
 Note: we have turned off authentication in [src/main/docker/sonar.yml](src/main/docker/sonar.yml) for out of the box experience while trying out SonarQube, for real use cases turn it back on.
@@ -212,13 +252,13 @@ You can use Docker to improve your JHipster development experience. A number of 
 For example, to start a postgresql database in a docker container, run:
 
 ```
-docker-compose -f src/main/docker/postgresql.yml up -d
+docker compose -f src/main/docker/postgresql.yml up -d
 ```
 
 To stop it and remove the container, run:
 
 ```
-docker-compose -f src/main/docker/postgresql.yml down
+docker compose -f src/main/docker/postgresql.yml down
 ```
 
 You can also fully dockerize your application and all the services that it depends on.
@@ -237,7 +277,7 @@ npm run java:docker:arm64
 Then run:
 
 ```
-docker-compose -f src/main/docker/app.yml up -d
+docker compose -f src/main/docker/app.yml up -d
 ```
 
 When running Docker Desktop on MacOS Big Sur or later, consider enabling experimental `Use the new Virtualization framework` for better processing performance ([disk access performance is worse](https://github.com/docker/roadmap/issues/7)).
@@ -258,7 +298,6 @@ To configure CI for your project, run the ci-cd sub-generator (`jhipster ci-cd`)
 [setting up continuous integration]: https://www.jhipster.tech/documentation-archive/v7.9.3/setting-up-ci/
 [node.js]: https://nodejs.org/
 [npm]: https://www.npmjs.com/
-[webpack]: https://webpack.github.io/
 [browsersync]: https://www.browsersync.io/
 [jest]: https://facebook.github.io/jest/
 [cypress]: https://www.cypress.io/

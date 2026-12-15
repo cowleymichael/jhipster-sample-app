@@ -41,7 +41,6 @@ describe('Label Form Service', () => {
 
     describe('getLabel', () => {
       it('should return NewLabel for default Label initial value', () => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const formGroup = service.createLabelFormGroup(sampleWithNewData);
 
         const label = service.getLabel(formGroup) as any;

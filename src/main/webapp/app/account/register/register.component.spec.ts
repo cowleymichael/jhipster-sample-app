@@ -43,7 +43,7 @@ describe('RegisterComponent', () => {
     [RegisterService, TranslateService],
     fakeAsync((service: RegisterService, mockTranslateService: TranslateService) => {
       jest.spyOn(service, 'save').mockReturnValue(of({}));
-      mockTranslateService.currentLang = 'en';
+      mockTranslateService.use('en');
       comp.registerForm.patchValue({
         password: 'password',
         confirmPassword: 'password',
