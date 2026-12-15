@@ -106,6 +106,8 @@ spring:
         #- tls
   jmx:
     enabled: false
+  jackson:
+    use-jackson2-defaults: true
   data:
     jpa:
       repositories:
@@ -129,7 +131,7 @@ spring:
       ddl-auto: none
       naming:
         physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
-        implicit-strategy: org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy
+        implicit-strategy: org.springframework.boot.hibernate.SpringImplicitNamingStrategy
   messages:
     basename: i18n/messages
   main:
