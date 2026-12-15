@@ -23,6 +23,7 @@ module.exports = async (config, options, targetOptions) => {
   if (config.mode === 'development') {
     config.plugins.push(
       new ESLintPlugin({
+        configType: 'eslintrc',
         baseConfig: {
           parserOptions: {
             project: ['../tsconfig.app.json'],

@@ -11,7 +11,7 @@ import { LabelService } from '../service/label.service';
 export class LabelRoutingResolveService implements Resolve<ILabel | null> {
   constructor(protected service: LabelService, protected router: Router) {}
 
-  resolve(route: ActivatedRouteSnapshot): Observable<ILabel | null | never> {
+  resolve(route: ActivatedRouteSnapshot): Observable<ILabel | null> {
     const id = route.params['id'];
     if (id) {
       return this.service.find(id).pipe(

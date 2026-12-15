@@ -10,6 +10,7 @@ import { BankAccountDeleteDialogComponent } from '../delete/bank-account-delete-
 import { SortService } from 'app/shared/sort/sort.service';
 
 @Component({
+  standalone: false,
   selector: 'jhi-bank-account',
   templateUrl: './bank-account.component.html',
 })

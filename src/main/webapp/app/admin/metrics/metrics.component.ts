@@ -5,6 +5,7 @@ import { MetricsService } from './metrics.service';
 import { Metrics, Thread } from './metrics.model';
 
 @Component({
+  standalone: false,
   selector: 'jhi-metrics',
   templateUrl: './metrics.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

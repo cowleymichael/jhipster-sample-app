@@ -1,4 +1,5 @@
 const { pathsToModuleNameMapper } = require('ts-jest');
+const { createCjsPreset } = require('jest-preset-angular/presets');
 
 const {
   compilerOptions: { paths = {}, baseUrl = './' },
@@ -6,8 +7,8 @@ const {
 const environment = require('./webpack/environment');
 
 module.exports = {
+  ...createCjsPreset({ tsconfig: '<rootDir>/tsconfig.spec.json' }),
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|dayjs/esm)'],
-  resolver: 'jest-preset-angular/build/resolvers/ng-jest-resolver.js',
   globals: {
     ...environment,
   },

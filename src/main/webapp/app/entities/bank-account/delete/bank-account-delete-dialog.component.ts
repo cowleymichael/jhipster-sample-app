@@ -6,6 +6,7 @@ import { BankAccountService } from '../service/bank-account.service';
 import { ITEM_DELETED_EVENT } from 'app/config/navigation.constants';
 
 @Component({
+  standalone: false,
   templateUrl: './bank-account-delete-dialog.component.html',
 })
 export class BankAccountDeleteDialogComponent {

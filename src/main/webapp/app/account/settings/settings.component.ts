@@ -9,6 +9,7 @@ import { LANGUAGES } from 'app/config/language.constants';
 const initialAccount: Account = {} as Account;
 
 @Component({
+  standalone: false,
   selector: 'jhi-settings',
   templateUrl: './settings.component.html',
 })

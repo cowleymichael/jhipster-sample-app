@@ -3,6 +3,7 @@ import { Component, Input } from '@angular/core';
 import { JvmMetrics } from 'app/admin/metrics/metrics.model';
 
 @Component({
+  standalone: false,
   selector: 'jhi-jvm-memory',
   templateUrl: './jvm-memory.component.html',
 })

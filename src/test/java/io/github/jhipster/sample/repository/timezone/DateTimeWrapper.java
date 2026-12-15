@@ -1,9 +1,9 @@
 package io.github.jhipster.sample.repository.timezone;
 
+import jakarta.persistence.*;
 import java.io.Serializable;
 import java.time.*;
 import java.util.Objects;
-import javax.persistence.*;
 
 @Entity
 @Table(name = "jhi_date_time_wrapper")
@@ -32,10 +32,26 @@ public class DateTimeWrapper implements Serializable {
     private LocalTime localTime;
 
     @Column(name = "offset_time")
+    @Convert(converter = WallClockTimeConverter.class)
     private OffsetTime offsetTime;
 
     @Column(name = "local_date")
     private LocalDate localDate;
+
+    // The existing offset_time SQL column stores the wall-clock value without an offset.
+    @Converter
+    public static class WallClockTimeConverter implements AttributeConverter<OffsetTime, LocalTime> {
+
+        @Override
+        public LocalTime convertToDatabaseColumn(OffsetTime value) {
+            return value == null ? null : value.toLocalTime();
+        }
+
+        @Override
+        public OffsetTime convertToEntityAttribute(LocalTime value) {
+            return value == null ? null : value.atOffset(ZoneOffset.UTC);
+        }
+    }
 
     public Long getId() {
         return id;

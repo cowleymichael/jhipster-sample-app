@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { User } from '../user-management.model';
 
 @Component({
+  standalone: false,
   selector: 'jhi-user-mgmt-detail',
   templateUrl: './user-management-detail.component.html',
 })
